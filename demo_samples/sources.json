@@ -1,0 +1,11 @@
+{
+  "dataset": "Google Speech Commands v0.02",
+  "archive": "https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_test_set_v0.02.tar.gz",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "members": {
+    "go.wav": "go/e49428d9_nohash_3.wav",
+    "yes.wav": "yes/e49428d9_nohash_3.wav",
+    "other.wav": "no/03401e93_nohash_3.wav",
+    "ambient.wav": "_silence_/4664.wav"
+  }
+}

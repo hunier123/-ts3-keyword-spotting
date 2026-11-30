@@ -1,0 +1,74 @@
+{
+  "cpu_demo_browser": "Microsoft Edge headless",
+  "initial_state": "待唤醒",
+  "actual_audio_playback": {
+    "played_seconds": 0.013412,
+    "duration_seconds": 1
+  },
+  "log": [
+    {
+      "step": "上传 yes，待唤醒时拒绝子指令",
+      "before": "待唤醒",
+      "after": "待唤醒",
+      "model_label": "yes",
+      "score": 0.9688522815704346,
+      "threshold": 0.42,
+      "trigger": "yes",
+      "action": "等待 go 唤醒",
+      "records_open": false
+    },
+    {
+      "step": "其他词保持待唤醒",
+      "before": "待唤醒",
+      "after": "待唤醒",
+      "model_label": "unknown",
+      "score": 0.8716344237327576,
+      "threshold": null,
+      "trigger": null,
+      "action": "保持当前状态",
+      "records_open": false
+    },
+    {
+      "step": "go 唤醒",
+      "before": "待唤醒",
+      "after": "已唤醒",
+      "model_label": "go",
+      "score": 0.9811595678329468,
+      "threshold": 0.5,
+      "trigger": "go",
+      "action": "唤醒成功",
+      "records_open": false
+    },
+    {
+      "step": "唤醒后 yes 打开识别记录",
+      "before": "已唤醒",
+      "after": "识别记录已打开",
+      "model_label": "yes",
+      "score": 0.9688522815704346,
+      "threshold": 0.42,
+      "trigger": "yes",
+      "action": "打开识别记录",
+      "records_open": true
+    },
+    {
+      "step": "重新待唤醒",
+      "before": "识别记录已打开",
+      "after": "待唤醒",
+      "records_open": false
+    },
+    {
+      "step": "重置后背景声保持待唤醒",
+      "before": "待唤醒",
+      "after": "待唤醒",
+      "model_label": "silence",
+      "score": 0.9944586753845215,
+      "threshold": null,
+      "trigger": null,
+      "action": "保持当前状态",
+      "records_open": false
+    }
+  ],
+  "invalid_wav_preserved_state": true,
+  "mobile_width_px": 390,
+  "no_page_errors": true
+}

@@ -1,0 +1,1761 @@
+{
+  "browser": "Microsoft Edge",
+  "input": "Chromium virtual microphone with real Speech Commands v0.02 clips",
+  "early_yes": "待唤醒",
+  "go": "已唤醒",
+  "yes_after_wake": "识别记录已打开",
+  "background_after_reset": "待唤醒",
+  "tracks_after_stop": [
+    "ended"
+  ],
+  "requests_after_stop_unchanged": true,
+  "permission_denial_message": true,
+  "wav_upload_regression": true,
+  "history": [
+    "麦克风yes86.6%待唤醒等待 go 唤醒",
+    "麦克风go77.9%待唤醒 → 已唤醒唤醒成功",
+    "麦克风yes80.1%已唤醒 → 识别记录已打开打开识别记录"
+  ],
+  "microphone_meter_silence_and_voice": true,
+  "active_device_display": true,
+  "background_recording": "_background_noise_/running_tap.wav (seconds 2–5)",
+  "background_windows_without_wake": 8,
+  "predictions": [
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1152,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1229,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1308,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1388,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1468,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1548,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1628,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1710,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1788,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1868,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 1947,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 2028,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 2107,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 2189,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.699951708316803,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.000036222353383656186,
+      "time_ms": 2269,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7036297917366028,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0000762479007378554,
+      "time_ms": 2354,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7085425853729248,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0000965937793080744,
+      "time_ms": 2429,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7094317674636841,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00011282074917826601,
+      "time_ms": 2510,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7055471539497375,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0001323681262321352,
+      "time_ms": 2589,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7099297046661377,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00014671248318234614,
+      "time_ms": 2669,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8059327006340027,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.007247068457626135,
+      "time_ms": 2748,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6509525179862976,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01590126630713441,
+      "time_ms": 2830,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.672341525554657,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016271591563625926,
+      "time_ms": 2909,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.5739684104919434,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016324567976429637,
+      "time_ms": 2991,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.8664579391479492,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016370445658263216,
+      "time_ms": 3070,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.7947465777397156,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0163788913484956,
+      "time_ms": 3149,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.935209333896637,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016379331797322677,
+      "time_ms": 3231,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.9546656608581543,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01637926943937766,
+      "time_ms": 3309,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.8946115374565125,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016379138182066294,
+      "time_ms": 3390,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.9718114137649536,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01637903397755047,
+      "time_ms": 3469,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.9783103466033936,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01637892062011489,
+      "time_ms": 3548,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.932703971862793,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016378772626725508,
+      "time_ms": 3629,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.9235986471176147,
+      "trigger": "yes",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016378474037432977,
+      "time_ms": 3710,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6868731379508972,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.009361879206974533,
+      "time_ms": 3791,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8525184988975525,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.006614382001012844,
+      "time_ms": 3868,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7391769886016846,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.005878022875139299,
+      "time_ms": 3949,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.719638466835022,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.003851834389564326,
+      "time_ms": 4028,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.615243673324585,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0009675729270727934,
+      "time_ms": 4109,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6815620064735413,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0002983447067730146,
+      "time_ms": 4189,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4270,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4349,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4429,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4509,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4589,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4668,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4748,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4828,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 4907,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7033259272575378,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.000058479694780743775,
+      "time_ms": 4990,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7134571075439453,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00008611859671387837,
+      "time_ms": 5070,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7128626108169556,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0001070721489260446,
+      "time_ms": 5148,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7217023968696594,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00012518826726212363,
+      "time_ms": 5228,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7094957828521729,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00014729915622083666,
+      "time_ms": 5308,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7055672407150269,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00016053800423023473,
+      "time_ms": 5389,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8274364471435547,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0007554879412560677,
+      "time_ms": 5469,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6442866325378418,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.006181912875068569,
+      "time_ms": 5549,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "go",
+      "score": 0.6241558790206909,
+      "trigger": "go",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.014489668440456715,
+      "time_ms": 5629,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "go",
+      "score": 0.7789435982704163,
+      "trigger": "go",
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01611343228746199,
+      "time_ms": 5708,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8396329879760742,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6037,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8112503886222839,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6117,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8697826266288757,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6198,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.837325394153595,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6279,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8315037488937378,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6360,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8544473648071289,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6438,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7919820547103882,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6518,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7500609755516052,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6599,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7548303008079529,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0006297178261820179,
+      "time_ms": 6679,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6730657815933228,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00029904332961667215,
+      "time_ms": 6758,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6872957348823547,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00011985468804785724,
+      "time_ms": 6838,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.689612090587616,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00004065687093986264,
+      "time_ms": 6920,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 6998,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7078,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7158,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7239,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7318,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7398,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7479,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7559,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7639,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 7718,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7059233784675598,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00005363343166467169,
+      "time_ms": 7798,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7172299027442932,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00008482043205508828,
+      "time_ms": 7878,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.733497142791748,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.0001032224468083514,
+      "time_ms": 7958,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7371728420257568,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00011957308381553827,
+      "time_ms": 8039,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7358608841896057,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00013878691405796767,
+      "time_ms": 8118,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7290799617767334,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00016411357890580078,
+      "time_ms": 8198,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.803000271320343,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.012527717140207567,
+      "time_ms": 8278,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7142823934555054,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.01619898530512408,
+      "time_ms": 8359,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6168004870414734,
+      "trigger": null,
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016288071859023815,
+      "time_ms": 8439,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.7047483325004578,
+      "trigger": "yes",
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016337709120901114,
+      "time_ms": 8517,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.800808846950531,
+      "trigger": "yes",
+      "state": "已唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016376834479931317,
+      "time_ms": 8598,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "yes",
+      "score": 0.8491716384887695,
+      "trigger": "yes",
+      "state": "识别记录已打开",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.016379159486892978,
+      "time_ms": 8686,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7661763429641724,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9027,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7540586590766907,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9107,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8109631538391113,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9188,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7643872499465942,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9268,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7761093974113464,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9348,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7902873158454895,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9430,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7066733837127686,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9507,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.6969932317733765,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9590,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.700314462184906,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.00023390065478840258,
+      "time_ms": 9667,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 9748,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 9829,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 9908,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 9988,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10068,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10148,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10229,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10313,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10389,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10468,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10549,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10628,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10708,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10789,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7009857892990112,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0,
+      "time_ms": 10868,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8597855567932129,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.007930268182618034,
+      "time_ms": 10948,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.9135559797286987,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.018136994705034847,
+      "time_ms": 11027,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8964762687683105,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.02512317837953607,
+      "time_ms": 11107,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.9726543426513672,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.030963335256844197,
+      "time_ms": 11188,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.9371697306632996,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.03599990818851036,
+      "time_ms": 11269,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.7545377612113953,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.04008967661165524,
+      "time_ms": 11348,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.964839518070221,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.04396594813530479,
+      "time_ms": 11428,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    },
+    {
+      "label": "unknown",
+      "score": 0.8424156904220581,
+      "trigger": null,
+      "state": "待唤醒",
+      "rate": 48000,
+      "samples": 48000,
+      "rms": 0.04743602925955471,
+      "time_ms": 11507,
+      "spectrum_shape": [
+        64,
+        101
+      ]
+    }
+  ]
+}

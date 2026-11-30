@@ -1,0 +1,19 @@
+{
+  "dataset_url": "https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_test_set_v0.02.tar.gz",
+  "examples": {
+    "go": "examples/go/e49428d9_nohash_3.wav",
+    "yes": "examples/yes/e49428d9_nohash_3.wav"
+  },
+  "sample_rate": 16000,
+  "clip_samples": 16000,
+  "fft_size": 400,
+  "hop_length": 160,
+  "mel_bands": 64,
+  "min_hz": 20,
+  "max_hz": 8000.0,
+  "power_floor": 1e-10,
+  "feature_shape": [
+    64,
+    101
+  ]
+}

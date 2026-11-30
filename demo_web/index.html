@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语音关键词识别 · TS-3</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/workbench.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div>
+          <h1>语音关键词识别</h1>
+          <span>TS-3 课程演示</span>
+        </div>
+      </div>
+      <span class="runtime"><i></i>本地 CPU</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="project-nav" aria-label="项目功能">
+      <button type="button" data-section-button="data">数据准备</button>
+      <button type="button" data-section-button="training">模型训练</button>
+      <button type="button" data-section-button="evaluation">结果评估</button>
+      <button type="button" data-section-button="inference" aria-current="page">实时推理</button>
+    </nav>
+    <section class="card process-card" data-section="data" hidden>
+      <h2>数据准备</h2>
+      <p>Speech Commands v0.02 使用官方训练、验证和测试划分。背景声按原始录音划分，再切成约 1 秒的片段。</p>
+      <ol class="pipeline" aria-label="预处理流程">
+        <li>读取 WAV</li><li>16 kHz 单声道 · 1 秒</li><li>64 频带对数梅尔频谱</li><li>四类标签</li>
+      </ol>
+      <div class="table-scroll">
+        <table class="workbench-table">
+          <caption>完整训练使用的数据划分，单位为片段</caption>
+          <thead><tr><th scope="col">划分</th><th scope="col">go</th><th scope="col">yes</th><th scope="col">其他词</th><th scope="col">静音／背景声</th></tr></thead>
+          <tbody id="dataset-counts"></tbody>
+        </table>
+      </div>
+      <div class="workbench-actions">
+        <button id="prepare-data" class="action-button" type="button">准备或验证本地数据</button>
+        <a href="https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz">下载官方数据集</a>
+      </div>
+      <p id="prepare-status" role="status"></p>
+      <pre id="prepare-log" class="job-log" aria-label="数据准备日志" hidden></pre>
+    </section>
+    <section class="card process-card" data-section="training" hidden>
+      <h2>模型训练</h2>
+      <p>三层卷积提取对数梅尔频谱特征，再通过池化和全连接层输出四类。训练使用 AdamW 和加权交叉熵，根据验证集宏平均召回率选权重。</p>
+      <form id="train-form">
+        <div class="training-fields">
+          <label>运行模式<select name="mode"><option value="smoke">快速验证 · 固定 1 轮</option><option value="full">完整训练与测试</option></select></label>
+          <label>训练轮数<input name="epochs" type="number" value="1" min="1" max="100" required disabled></label>
+          <label>批大小<input name="batch_size" type="number" value="128" min="1" max="512" required></label>
+          <label>学习率<input name="learning_rate" type="number" value="0.002" min="0.000001" max="0.1" step="any" required></label>
+          <label>训练设备<select name="device"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></label>
+        </div>
+        <label class="augmentation-option"><input name="augment" type="checkbox"> 对训练频谱做随机时间遮挡和频带遮挡</label>
+        <button id="start-training" type="submit" class="action-button">开始训练</button>
+      </form>
+      <p>训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
+      <p id="train-status" role="status">请选择运行模式。</p>
+      <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
+      <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>
+    </section>
+    <section class="card process-card" data-section="evaluation" hidden>
+      <div class="evaluation-heading">
+        <h2>结果评估</h2>
+        <label>训练记录 <select id="eval-run"></select></label>
+      </div>
+      <div id="eval-metrics" class="metric-grid"></div>
+      <p id="eval-summary" role="status"></p>
+      <div id="eval-plots" class="plot-grid"></div>
+      <div id="eval-downloads" class="workbench-actions"></div>
+      <div class="workbench-actions">
+        <button id="activate-model" type="button" class="action-button" hidden>用于实时推理</button>
+        <span id="activation-status" role="status"></span>
+      </div>
+    </section>
+    <div data-section="inference">
+      <p id="active-model" class="inference-model">CPU 推理 · 初始完整训练</p>
+    <section class="status-panel" aria-label="控制状态">
+      <div class="status-copy">
+        <div class="status-caption"><i></i>当前状态</div>
+        <h2 id="status" aria-live="polite">待唤醒</h2>
+        <p id="status-hint">先识别唤醒词 <strong>go</strong>，再输入指令。</p>
+        <div class="status-actions">
+          <button type="button" id="mic-toggle" class="mic-toggle" aria-pressed="false">开启麦克风</button>
+          <button type="button" id="reset" class="reset">重新待唤醒</button>
+        </div>
+      </div>
+      <div>
+        <p id="mic-state" class="mic-state" role="status"><i aria-hidden="true"></i><span>麦克风未开启</span></p>
+        <ol class="flow" aria-label="演示流程">
+          <li id="wake-step" class="current"><span class="flow-word">go</span><span>唤醒系统</span></li>
+          <li id="command-step"><span class="flow-word">yes</span><span>打开识别记录</span></li>
+        </ol>
+        <p id="mic-error" class="mic-error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <div id="console-view" class="console-grid" data-view="console">
+      <section class="card input-card" aria-labelledby="input-title">
+        <div class="card-heading"><h2 id="input-title">音频输入</h2><span id="input-mode" class="format-tag">WAV 文件</span></div>
+        <div id="live-input" class="live-input" hidden>
+          <div class="input-meter-heading">
+            <label for="mic-level">麦克风输入音量</label>
+            <span id="mic-db">—</span>
+          </div>
+          <meter id="mic-level" min="-70" max="0" value="-70"></meter>
+          <p id="mic-level-hint">等待麦克风送入声音…</p>
+          <p id="mic-device-name"></p>
+          <label id="mic-device-picker" for="mic-device" hidden>
+            切换输入设备
+            <select id="mic-device"></select>
+          </label>
+        </div>
+        <div id="file-input">
+        <label class="upload" id="upload-zone">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span><strong>选择 WAV 文件</strong><small>或拖入此处 · 10 秒以内</small></span>
+          <input type="file" id="upload" accept=".wav,audio/wav,audio/x-wav" aria-label="选择 WAV 文件">
+        </label>
+        <div class="samples">
+          <h3>使用内置样例</h3>
+          <div class="sample-options">
+            <button type="button" data-sample="go" data-filename="go.wav"><code>go</code></button>
+            <button type="button" data-sample="yes" data-filename="yes.wav"><code>yes</code></button>
+            <button type="button" data-sample="other" data-filename="other.wav">其他词</button>
+            <button type="button" data-sample="ambient" data-filename="ambient.wav">背景声</button>
+          </div>
+        </div>
+        <div class="player">
+          <div class="player-label"><span>原音播放</span><span id="filename">未选择音频</span></div>
+          <audio id="audio" controls preload="metadata" aria-label="原音播放"></audio>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="analyze" class="primary" type="button" disabled>开始识别</button>
+        </div>
+      </section>
+
+      <section class="card analysis-card" aria-labelledby="analysis-title">
+        <div class="card-heading"><h2 id="analysis-title">识别分析</h2><span class="format-tag">1 秒分析窗口</span></div>
+        <div class="signals">
+          <div><span>模型预测</span><strong id="prediction">—</strong></div>
+          <div><span>置信度</span><strong id="confidence">—</strong></div>
+          <div><span>执行结果</span><strong id="effect">—</strong></div>
+        </div>
+        <figure>
+          <figcaption>对数梅尔频谱图</figcaption>
+          <div class="spectrogram">
+            <canvas id="spectrum" width="1160" height="416" role="img" aria-label="对数梅尔频谱图，等待识别"></canvas>
+            <div id="spectrum-empty" class="spectrum-empty">识别后显示频谱</div>
+          </div>
+          <div class="chart-foot"><span>时间（秒）</span><span class="legend">−80 <i></i> 0 dB</span></div>
+        </figure>
+      </section>
+    </div>
+
+    <section id="records-view" class="card records-card" data-view="records" aria-labelledby="records-title" hidden>
+      <div class="card-heading records-heading">
+        <div><h2 id="records-title" data-view-title tabindex="-1">识别记录</h2><p>本次会话的模型预测与状态变化</p></div>
+        <button id="back" class="secondary" data-return type="button">返回控制台</button>
+      </div>
+      <div class="record-scroll">
+        <table>
+          <thead><tr><th scope="col">音频</th><th scope="col">模型预测</th><th scope="col">置信度</th><th scope="col">状态变化</th><th scope="col">执行结果</th></tr></thead>
+          <tbody id="record-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </main>
+</body>
+</html>

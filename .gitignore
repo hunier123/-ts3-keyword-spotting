@@ -1,0 +1,11 @@
+/data/
+/.local-deps/
+/.torch-deps/
+/.mplconfig/
+/.ipynb_checkpoints/
+/__pycache__/
+__pycache__/
+/.venv/
+/.env
+/outputs/training/smoke/
+/outputs/TS3_PyTorch_完整项目.zip
