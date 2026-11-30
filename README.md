@@ -1,6 +1,8 @@
 # TS-3 语音关键词识别
 
-**[打开在线演示](https://hunier123.github.io/-ts3-keyword-spotting/)**
+**[在 Colab 现场训练一轮](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)** · **[打开在线推理演示](https://hunier123.github.io/-ts3-keyword-spotting/)**
+
+答辩时，从上方训练入口打开笔记本，在 Colab 点击「运行时 → 全部运行」。默认自动下载约 3.7 MB 的小样本特征，并实际训练一轮、输出日志和导出权重。有 GPU 时默认优先使用 CUDA。
 
 在线演示与本地版使用同样的四个功能区。数据准备展示官方划分和预处理，模型训练支持打开 Colab 或下载带参数的笔记本，结果评估可以对照 CPU 和 RTX 4060 的完整训练结果。实时推理支持内置样例、上传 WAV 和麦克风，音频留在使用者的设备上。
 
@@ -43,10 +45,12 @@
 
 ## 在 Google Colab 训练与下载结果
 
-1. [在 Colab 打开默认训练](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)，或在在线演示的「模型训练」下载带参数的笔记本，再上传到 Colab。
-2. 想用 GPU 时，在「运行时 → 更改运行时类型」选择 GPU。默认使用自动设备，有 GPU 时优先使用 CUDA。默认模式为 `full`，训练 8 轮。将 `mode` 改为 `smoke` 可只验证一轮和 CPU 加载。
-3. 从上往下运行。代码包会自动从公开仓库下载。首次训练需要下载约 2.43 GB 官方数据并生成约 2.8 GB 特征缓存。同一运行时里的后续训练可复用缓存。
+1. [在 Colab 打开现场训练](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)，或在在线演示的「模型训练」下载带参数的笔记本，再上传到 Colab。
+2. 默认 `mode` 为 `smoke`，训练一轮并验证 CPU 权重加载。在「运行时 → 更改运行时类型」可选 GPU。要复现完整实验，在第一格把 `mode` 改为 `full`，把 `batch_size` 改为 128，保留 8 轮。
+3. 从上往下运行。代码包和小样本包均从公开仓库下载。完整训练首次需要下载约 2.43 GB 官方数据并生成约 2.8 GB 特征缓存。同一运行时里的后续训练可复用缓存。
 4. 运行最后一格查看结果并下载产物 ZIP。完整训练会生成测试指标、训练曲线和混淆矩阵。
+
+小样本包包含由 Pete Warden / Google 发布的 Speech Commands v0.02 数据生成的 128 条训练与 64 条验证频谱特征，按官方划分抽取并保留独立的背景声划分。可用 `python build_quick_training_data.py` 从官方数据重新生成。小样本指标用于验证流程，答辩成绩请引用独立测试集结果。[数据来源](https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz) · [CC BY 4.0 许可](https://creativecommons.org/licenses/by/4.0/)
 
 本地也可运行。安装项目依赖后，在项目目录执行：
 

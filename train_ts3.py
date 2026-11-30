@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from audio_features import PREPROCESSING, model_input
+from audio_features import FEATURE_SHAPE, PREPROCESSING, model_input
 from keyword_model import ARCHITECTURE, KeywordCNN, load_cpu_model
 from speech_data import DATASET_URL, LABELS, NOISE_FILES, prepare_cache
 
@@ -34,6 +34,20 @@ def load_split(cache, split, smoke_limit=None):
         ])
         return features[selected], labels[selected]
     return features, labels
+
+
+def load_smoke_features(path):
+    with np.load(path, allow_pickle=False) as pack:
+        splits = []
+        for split, count in (("train", 32), ("validation", 16)):
+            features, labels = pack[f"{split}_features"], pack[f"{split}_labels"]
+            expected = (count * len(LABELS), *FEATURE_SHAPE)
+            if (features.shape != expected or features.dtype != np.float32 or not np.isfinite(features).all()
+                    or labels.shape != (expected[0],) or labels.dtype != np.int64
+                    or not np.array_equal(np.sort(labels), np.repeat(np.arange(len(LABELS)), count))):
+                raise ValueError(f"Invalid quick-training {split} features or labels")
+            splits.append((features, labels))
+    return splits
 
 
 def batches(data, indices, batch_size, device):
@@ -205,10 +219,14 @@ def run(args):
     print(f"Training device: {device}", flush=True)
     if device.type == "cuda":
         print(f"GPU: {torch.cuda.get_device_name(device)} | PyTorch {torch.__version__}", flush=True)
-    cache = prepare_cache(args.data_dir)
     smoke = args.mode == "smoke"
-    train = load_split(cache, "train", smoke_limit=32 if smoke else None)
-    validation = load_split(cache, "validation", smoke_limit=16 if smoke else None)
+    if args.smoke_features is not None:
+        print("Using the published Speech Commands v0.02 quick-training features.", flush=True)
+        train, validation = load_smoke_features(args.smoke_features)
+    else:
+        cache = prepare_cache(args.data_dir)
+        train = load_split(cache, "train", smoke_limit=32 if smoke else None)
+        validation = load_split(cache, "validation", smoke_limit=16 if smoke else None)
     counts = np.bincount(train[1], minlength=len(LABELS))
     print(f"Training counts: {dict(zip(LABELS, counts.tolist()))}", flush=True)
 
@@ -281,6 +299,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=0.002)
     parser.add_argument("--augment", action="store_true", help="Mask time frames and Mel bands during training")
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--smoke-features", type=Path, help="Precomputed sample pack for one-epoch smoke training")
     parser.add_argument("--cpu-threads", type=int, default=4)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/training"))
@@ -289,6 +308,8 @@ def main():
         parser.error("Epochs, batch size, and CPU thread count must be positive")
     if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
         parser.error("Learning rate must be finite and positive")
+    if args.smoke_features is not None and (args.mode != "smoke" or args.prepare_only):
+        parser.error("--smoke-features is only available for smoke training")
     if args.prepare_only:
         cache = prepare_cache(args.data_dir)
         print((cache / "manifest.json").read_text(encoding="utf-8"), flush=True)

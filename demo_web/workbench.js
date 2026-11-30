@@ -22,7 +22,7 @@
     element("prepare-data").hidden = true;
     element("prepare-colab").hidden = false;
     element("training-device-info").textContent = "训练设备由 Colab 的运行时决定。选 CUDA GPU 时，请先在 Colab 切换到 GPU 运行时。";
-    element("training-help").textContent = "可直接打开默认笔记本，也可下载使用下方所选参数的笔记本，再上传到 Colab 运行。首次训练需要下载官方数据。";
+    element("training-help").textContent = "快速验证直接使用已发布的小样本特征。完整训练首次需要下载官方数据。可直接打开现场训练笔记本，或下载使用当前参数的版本后上传到 Colab。";
     element("start-training").textContent = "下载当前配置的训练笔记本";
     element("online-training-links").hidden = false;
     form.elements.device.querySelector('option[value="cuda"]').disabled = false;
