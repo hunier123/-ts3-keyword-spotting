@@ -1,6 +1,7 @@
 /data/
 /.local-deps/
 /.torch-deps/
+/.cuda-deps/
 /.mplconfig/
 /.ipynb_checkpoints/
 /__pycache__/

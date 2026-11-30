@@ -14,6 +14,7 @@ goto done
 
 :bundled
 set "PYTHONPATH=%CD%\.torch-deps;%CD%\.local-deps"
+if exist ".cuda-deps\torch\lib\torch_cuda.dll" set "PYTHONPATH=%CD%\.cuda-deps;%PYTHONPATH%"
 "%TS3_PYTHON%" -u demo.py %*
 
 :done

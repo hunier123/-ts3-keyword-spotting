@@ -179,6 +179,7 @@ function renderHistory() {
 }
 
 async function requestPrediction(clip, endpoint = "/api/predict", signal) {
+  if (globalThis.ts3BrowserPredict) return globalThis.ts3BrowserPredict(clip, signal);
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {"Content-Type": "audio/wav"},
@@ -330,7 +331,7 @@ async function analyzeWindow(session, {samples, generation, sequence}) {
   } catch (failure) {
     if (microphone === session && !controller.signal.aborted) {
       stopMicrophone();
-      setMicError("实时分析中断。请检查本地服务后重新开启麦克风。");
+      setMicError("实时分析中断。请刷新演示页面后重新开启麦克风。");
     }
   } finally {
     if (session.request === controller) session.request = null;
@@ -339,7 +340,7 @@ async function analyzeWindow(session, {samples, generation, sequence}) {
 
 async function startMicrophone(deviceId) {
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext || !window.AudioWorkletNode) {
-    setMicError("请在 Edge 或 Chrome 中打开本地演示地址，再开启麦克风。");
+    setMicError("请用 Edge 或 Chrome 打开演示链接，再开启麦克风。");
     return;
   }
   audio.pause();
@@ -368,7 +369,7 @@ async function startMicrophone(deviceId) {
     session.stream = stream;
     const resumeFailure = await resumed;
     if (resumeFailure) throw resumeFailure;
-    await session.context.audioWorklet.addModule("/mic-processor.js");
+    await session.context.audioWorklet.addModule("./mic-processor.js");
     if (microphone !== session) return;
 
     const source = session.context.createMediaStreamSource(stream);
@@ -419,7 +420,7 @@ for (const button of sampleButtons) {
     busy = true;
     updateControls();
     try {
-      const response = await fetch("/samples/" + button.dataset.filename);
+      const response = await fetch("./samples/" + button.dataset.filename);
       if (!response.ok) throw new Error("无法加载样例音频。");
       selectAudio(await response.blob(), button.dataset.filename, button.dataset.sample);
     } catch (failure) {

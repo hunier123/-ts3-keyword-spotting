@@ -1,6 +1,16 @@
 # TS-3 语音关键词识别
 
-项目使用短 WAV 的对数梅尔频谱训练小型 CNN。Colab 笔记本提供 GPU 训练入口，导出的模型可在本地 CPU 加载。
+**[打开在线演示](https://hunier123.github.io/-ts3-keyword-spotting/)**
+
+在线演示可直接使用内置样例、上传 WAV 或开启麦克风。用内置样例时，每次点击关键词后再点「开始识别」。先试 `yes` 看界面保持待唤醒，再试 `go` 唤醒，最后试 `yes` 打开识别记录。模型在浏览器中运行，音频留在使用者的设备上。
+
+| 查看内容 | 入口 |
+| --- | --- |
+| 复现训练 | [Colab GPU 训练笔记本](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb) · [训练代码包](ts3_training_code.zip) · [本地 GPU / CPU 说明](#本地-cpu-演示) |
+| 已完成的训练与测试 | [测试指标](outputs/training/full/test_metrics.json) · [训练曲线](outputs/training/full/training_curves.png) · [混淆矩阵](outputs/training/full/confusion_matrix.png) |
+| 答辩材料 | [答辩 PPT](outputs/defense/TS-3_语音关键词识别_结课答辩.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt) |
+
+项目用短 WAV 的对数梅尔频谱训练四分类 CNN，识别 `go`、`yes`、其他词和静音／背景声。
 
 | 当前状态 | 识别结果 | 演示行为 |
 | --- | --- | --- |
@@ -95,6 +105,10 @@ python demo.py
 
 端口冲突时可启动 `python demo.py --port 8766`，然后访问对应端口。
 
+本地训练页会显示当前训练环境检测到的显卡和 CUDA 版本。「自动选择」会优先用 CUDA，未检测到时使用 CPU。手动选择「CUDA GPU」时，训练日志会列出实际使用的显卡。实时推理仍使用 CPU。
+
+CUDA 训练需要支持 CUDA 的 NVIDIA 显卡、可用的驱动和当前 Python 环境中的 [CUDA 版 PyTorch](https://pytorch.org/get-started/locally/)。安装后重启演示服务。在启动服务的同一个环境中运行 `python -c "import torch; print(torch.version.cuda, torch.cuda.is_available())"`，应看到 CUDA 版本和 `True`。在此工作区使用 Codex 随附的 Python 时，`start_demo.cmd` 会优先使用项目中已安装的 `.cuda-deps`。
+
 ### 答辩演示的四个功能区
 
 | 功能区 | 展示与操作 |
@@ -143,3 +157,7 @@ python train_ts3.py --mode full --epochs 8 --batch-size 128 --learning-rate 0.00
 ## 答辩材料
 
 [可编辑答辩 PPT](outputs/defense/TS-3_语音关键词识别_结课答辩.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt)
+
+## 更新在线演示
+
+在已安装项目依赖的环境运行 `python build_pages.py`。脚本将原始完整训练的 PyTorch 权重导出为静态模型，并把推理页面组装到 `docs/`。GitHub Pages 从 `main` 分支的 `/docs` 发布。训练请使用本地网页或 Colab 笔记本。

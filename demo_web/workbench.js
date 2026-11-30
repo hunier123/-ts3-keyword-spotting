@@ -41,6 +41,23 @@
 
   const percent = (fraction) => (fraction * 100).toFixed(2) + "%";
 
+  function renderTrainingDevice(device) {
+    const cudaOption = form.elements.device.querySelector('option[value="cuda"]');
+    cudaOption.disabled = !device.cuda_available;
+    if (!device.cuda_available && form.elements.device.value === "cuda") {
+      form.elements.device.value = "auto";
+    }
+    const label = element("training-device-info");
+    if (device.cuda_available) {
+      label.textContent = `${device.gpu_name} · CUDA ${device.cuda_version} · 自动选择将使用 GPU。`;
+    } else {
+      const reason = device.cuda_version
+        ? "PyTorch 无法访问 NVIDIA GPU，请检查驱动和设备。"
+        : "当前安装的是 CPU 版 PyTorch。安装 CUDA 版后重启演示即可重新检测。";
+      label.textContent = `${reason} 自动选择将使用 CPU。`;
+    }
+  }
+
   function renderActiveModel() {
     const selected = runSelect.value;
     activateModel.hidden = !runs[selected]?.metrics;
@@ -142,6 +159,7 @@
       if (!response.ok) throw new Error("无法读取项目状态。");
       const data = await response.json();
       activeRun = data.active_run;
+      renderTrainingDevice(data.training_device);
       if (JSON.stringify(runs) !== JSON.stringify(data.runs)) {
         runs = data.runs;
         const current = runSelect.value;

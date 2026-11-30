@@ -58,11 +58,12 @@
           <label>训练轮数<input name="epochs" type="number" value="1" min="1" max="100" required disabled></label>
           <label>批大小<input name="batch_size" type="number" value="128" min="1" max="512" required></label>
           <label>学习率<input name="learning_rate" type="number" value="0.002" min="0.000001" max="0.1" step="any" required></label>
-          <label>训练设备<select name="device"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></label>
+          <label>训练设备<select name="device" aria-describedby="training-device-info"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda" disabled>CUDA GPU</option></select></label>
         </div>
         <label class="augmentation-option"><input name="augment" type="checkbox"> 对训练频谱做随机时间遮挡和频带遮挡</label>
         <button id="start-training" type="submit" class="action-button">开始训练</button>
       </form>
+      <p id="training-device-info">正在检查本机训练设备…</p>
       <p>训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>

@@ -199,8 +199,12 @@ def run(args):
     device_name = "cuda" if args.device == "auto" and torch.cuda.is_available() else args.device
     device = torch.device("cpu" if device_name == "auto" else device_name)
     if device.type == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("CUDA was selected but PyTorch cannot access a GPU")
+        if torch.version.cuda is None:
+            raise RuntimeError("This PyTorch build has no CUDA support. Install CUDA-enabled PyTorch in this environment.")
+        raise RuntimeError("PyTorch cannot access the GPU. Check the NVIDIA driver and GPU visibility.")
     print(f"Training device: {device}", flush=True)
+    if device.type == "cuda":
+        print(f"GPU: {torch.cuda.get_device_name(device)} | PyTorch {torch.__version__}", flush=True)
     cache = prepare_cache(args.data_dir)
     smoke = args.mode == "smoke"
     train = load_split(cache, "train", smoke_limit=32 if smoke else None)
