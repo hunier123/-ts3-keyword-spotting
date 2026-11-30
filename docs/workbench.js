@@ -17,18 +17,42 @@
   let requestPending = false;
   let loading = false;
   let activeRun = "baseline";
+  let browserJob = null;
+  let browserModel = null;
+  let browserGpu;
 
   if (online) {
     element("prepare-data").hidden = true;
     element("prepare-colab").hidden = false;
-    element("training-device-info").textContent = "训练设备由 Colab 的运行时决定。选 CUDA GPU 时，请先在 Colab 切换到 GPU 运行时。";
-    element("training-help").textContent = "快速验证直接使用已发布的小样本特征。完整训练首次需要下载官方数据。可直接打开现场训练笔记本，或下载使用当前参数的版本后上传到 Colab。";
-    element("start-training").textContent = "下载当前配置的训练笔记本";
     element("online-training-links").hidden = false;
-    form.elements.device.querySelector('option[value="cuda"]').disabled = false;
   }
 
-  for (const button of document.querySelectorAll("[data-section-button]")) {
+  function updateOnlineTrainingControls() {
+    if (!online) return;
+    if (!form.elements.epochs.disabled) {
+      const gpu = form.elements.device.querySelector('option[value="cuda"]');
+      gpu.textContent = "CUDA GPU · Colab";
+      gpu.disabled = false;
+      element("training-device-info").textContent = "完整训练在 Colab 执行。选 CUDA GPU 时，请先切换到 GPU 运行时。";
+      element("training-help").textContent = "下载带当前参数的笔记本，上传到 Colab 后运行。完整训练首次需要下载官方数据。";
+      element("start-training").textContent = "下载完整训练笔记本";
+      return;
+    }
+    const gpu = form.elements.device.querySelector('option[value="cuda"]');
+    browserGpu ??= globalThis.ts3BrowserTraining.getGpuRenderer() || false;
+    gpu.textContent = "GPU · WebGL";
+    gpu.disabled = !browserGpu;
+    if (gpu.disabled && form.elements.device.value === "cuda") form.elements.device.value = "auto";
+    element("training-device-info").textContent = browserGpu
+      ? `检测到 WebGL 图形设备：${browserGpu}。自动选择优先用 GPU。`
+      : "没有检测到可用的硬件 WebGL。快速验证可用本机 CPU。";
+    element("training-help").textContent = "快速验证在浏览器实际训练一轮。使用 128 条训练频谱、64 条验证频谱，生成日志并可下载模型。";
+    element("start-training").textContent = "开始训练";
+    element("train-status").textContent = browserJob ? element("train-status").textContent : "可开始一轮小样本训练。";
+  }
+
+  const sectionButtons = [...document.querySelectorAll("[data-section-button]")];
+  for (const button of sectionButtons) {
     button.addEventListener("click", () => {
       const selected = button.dataset.sectionButton;
       if (activeSection === "inference" && selected !== activeSection) stopMicrophone();
@@ -36,10 +60,12 @@
       for (const section of document.querySelectorAll("[data-section]")) {
         section.hidden = section.dataset.section !== selected;
       }
-      for (const item of document.querySelectorAll("[data-section-button]")) {
+      for (const item of sectionButtons) {
         if (item === button) item.setAttribute("aria-current", "page");
         else item.removeAttribute("aria-current");
       }
+      if (online) window.history.replaceState(null, "", "#" + selected);
+      if (selected === "training") updateOnlineTrainingControls();
       refresh();
     });
   }
@@ -156,6 +182,11 @@
         progress.value = Number(epochs.at(-1)[1]);
         progress.hidden = false;
         message += " · " + progress.value + "/" + progress.max + " 轮";
+      } else if (job.progress && busy) {
+        progress.max = 128;
+        progress.value = Number(job.progress.split("/")[0]);
+        progress.hidden = false;
+        message += " · " + job.progress;
       } else {
         progress.hidden = true;
       }
@@ -196,7 +227,7 @@
         }
         renderEvaluation();
       }
-      renderJob(data.job);
+      renderJob(online ? browserJob : data.job);
       renderActiveModel();
     } catch (error) {
       const targets = {data: "prepare-status", training: "train-status", evaluation: "eval-summary"};
@@ -257,10 +288,48 @@
     }
   }
 
+  async function startBrowserTraining(settings) {
+    if (requestPending) return;
+    const download = element("export-browser-model");
+    requestPending = true;
+    form.elements.mode.disabled = true;
+    download.hidden = true;
+    browserJob = {mode: "smoke", state: "running", log: []};
+    try {
+      const model = await globalThis.ts3BrowserTraining.train(settings, (line, progress) => {
+        browserJob.log.push(line);
+        browserJob.progress = progress;
+        renderJob(browserJob);
+      });
+      browserModel?.dispose();
+      browserModel = model;
+      browserJob.state = "completed";
+      download.hidden = false;
+    } catch (error) {
+      browserJob.log.push(error.message || "训练未完成。");
+      browserJob.state = "failed";
+      download.hidden = !browserModel;
+    } finally {
+      form.elements.mode.disabled = false;
+      requestPending = false;
+      renderJob(browserJob);
+    }
+  }
+
+  element("export-browser-model").addEventListener("click", async () => {
+    if (!browserModel) return;
+    try {
+      await browserModel.save("downloads://ts3-browser-cnn");
+    } catch (error) {
+      element("train-status").textContent = "模型保存失败。" + error.message;
+    }
+  });
+
   form.elements.mode.addEventListener("change", () => {
     const smoke = form.elements.mode.value === "smoke";
     form.elements.epochs.disabled = smoke;
     form.elements.epochs.value = smoke ? 1 : 8;
+    updateOnlineTrainingControls();
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -272,7 +341,8 @@
       device: form.elements.device.value,
       augment: form.elements.augment.checked,
     };
-    if (online) downloadNotebook(settings);
+    if (online && settings.mode === "smoke") startBrowserTraining(settings);
+    else if (online) downloadNotebook(settings);
     else start(settings, "train");
   });
   element("prepare-data").addEventListener("click", () => start({mode: "prepare"}, "prepare"));
@@ -305,6 +375,7 @@
       renderActiveModel();
     }
   });
+  sectionButtons.find((button) => "#" + button.dataset.sectionButton === window.location.hash)?.click();
   refresh();
   if (!online) setInterval(() => {
     if (activeSection !== "inference") refresh();

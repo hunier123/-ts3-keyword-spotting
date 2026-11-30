@@ -6,6 +6,7 @@
   <title>语音关键词识别 · TS-3</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./browser_model.js" defer></script>
+  <script src="./browser_training.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./workbench.js" defer></script>
 </head>
@@ -74,6 +75,7 @@
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
       <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>
+      <button id="export-browser-model" type="button" class="action-button" hidden>下载本次模型</button>
     </section>
     <section class="card process-card" data-section="evaluation" hidden>
       <div class="evaluation-heading">

@@ -129,6 +129,9 @@ class Workbench:
                 raise ValueError("当前训练环境无法使用 CUDA。请选择 CPU，或检查模型训练页的设备提示并重启演示。")
             args.extend(["--mode", mode, "--epochs", str(epochs), "--batch-size", str(batch),
                          "--learning-rate", str(learning_rate), "--device", device])
+            features = self.project / "demo_samples" / "quick_training_features.npz"
+            if mode == "smoke" and features.is_file():
+                args.extend(["--smoke-features", str(features)])
             if augment:
                 args.append("--augment")
         with self.lock:
