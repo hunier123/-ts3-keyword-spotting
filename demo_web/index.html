@@ -44,6 +44,7 @@
       </div>
       <div class="workbench-actions">
         <button id="prepare-data" class="action-button" type="button">准备或验证本地数据</button>
+        <a id="prepare-colab" href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_preprocessing.ipynb" hidden>在 Colab 查看预处理</a>
         <a href="https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz">下载官方数据集</a>
       </div>
       <p id="prepare-status" role="status"></p>
@@ -64,7 +65,11 @@
         <button id="start-training" type="submit" class="action-button">开始训练</button>
       </form>
       <p id="training-device-info">正在检查本机训练设备…</p>
-      <p>训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
+      <p id="training-help">训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
+      <div id="online-training-links" class="workbench-actions" hidden>
+        <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb">在 Colab 打开默认训练</a>
+        <a href="https://colab.research.google.com/#create=true">打开 Colab 并上传已下载的笔记本</a>
+      </div>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
       <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>

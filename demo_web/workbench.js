@@ -3,7 +3,9 @@
   const form = element("train-form");
   const runSelect = element("eval-run");
   const activateModel = element("activate-model");
-  const runLabels = {baseline: "初始完整训练", full: "最近一次完整训练", smoke: "最近一次快速验证"};
+  const online = document.body.dataset.runtime === "pages";
+  const runLabels = {baseline: "初始完整训练", full: online ? "RTX 4060 · 8 轮完整训练" : "最近一次完整训练",
+                     smoke: "最近一次快速验证"};
   const statusLabels = {running: "运行中", completed: "已完成", failed: "运行失败，请查看日志"};
   const metricLabels = {
     go_miss_rate: "go 漏唤醒率",
@@ -15,6 +17,16 @@
   let requestPending = false;
   let loading = false;
   let activeRun = "baseline";
+
+  if (online) {
+    element("prepare-data").hidden = true;
+    element("prepare-colab").hidden = false;
+    element("training-device-info").textContent = "训练设备由 Colab 的运行时决定。选 CUDA GPU 时，请先在 Colab 切换到 GPU 运行时。";
+    element("training-help").textContent = "可直接打开默认笔记本，也可下载使用下方所选参数的笔记本，再上传到 Colab 运行。首次训练需要下载官方数据。";
+    element("start-training").textContent = "下载当前配置的训练笔记本";
+    element("online-training-links").hidden = false;
+    form.elements.device.querySelector('option[value="cuda"]').disabled = false;
+  }
 
   for (const button of document.querySelectorAll("[data-section-button]")) {
     button.addEventListener("click", () => {
@@ -63,7 +75,8 @@
     activateModel.hidden = !runs[selected]?.metrics;
     activateModel.disabled = selected === activeRun;
     activateModel.textContent = selected === activeRun ? "正在用于实时推理" : "用于实时推理";
-    element("active-model").textContent = "CPU 推理 · " + (runLabels[activeRun] || "上一次载入的完整训练");
+    element("active-model").textContent = (online ? "浏览器推理 · " : "CPU 推理 · ") +
+      (runLabels[activeRun] || "上一次载入的完整训练");
   }
 
   function renderEvaluation() {
@@ -102,7 +115,7 @@
       summary += " 验证集宏平均召回率 " + percent(last.validation_macro_recall) + "。";
     }
     element("eval-summary").textContent = summary;
-    const artifact = (file) => "/artifacts/" + name + "/" + file;
+    const artifact = (file) => (online ? "./artifacts/" : "/artifacts/") + name + "/" + file;
     for (const [file, label] of [["training_curves.png", "训练损失与验证召回率"], ["confusion_matrix.png", "独立测试集混淆矩阵"]]) {
       if (!run.files.includes(file)) continue;
       const figure = add(plots, "figure");
@@ -152,14 +165,16 @@
   }
 
   async function refresh() {
-    if (loading) return;
+    if (loading || (online && Object.keys(runs).length)) return;
     loading = true;
     try {
-      const response = await fetch("/api/workbench");
+      const response = await fetch(online ? "./workbench.json" : "/api/workbench");
       if (!response.ok) throw new Error("无法读取项目状态。");
       const data = await response.json();
-      activeRun = data.active_run;
-      renderTrainingDevice(data.training_device);
+      if (!online) {
+        activeRun = data.active_run;
+        renderTrainingDevice(data.training_device);
+      }
       if (JSON.stringify(runs) !== JSON.stringify(data.runs)) {
         runs = data.runs;
         const current = runSelect.value;
@@ -215,6 +230,33 @@
     refresh();
   }
 
+  async function downloadNotebook(settings) {
+    const status = element("train-status");
+    const button = element("start-training");
+    button.disabled = true;
+    try {
+      const response = await fetch("./training.ipynb");
+      if (!response.ok) throw new Error("无法下载训练笔记本，请重试。");
+      const notebook = await response.json();
+      const setup = notebook.cells.find((cell) => cell.id === "ts3-train-2");
+      const line = setup.source.findIndex((part) => part.startsWith("TRAINING_OPTIONS = "));
+      if (line < 0) throw new Error("笔记本配置不可用，请打开默认训练笔记本。");
+      setup.source[line] = "TRAINING_OPTIONS = json.loads(" + JSON.stringify(JSON.stringify(settings)) + ")\n";
+      if (settings.device === "cpu") delete notebook.metadata.accelerator;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(notebook, null, 2)], {type: "application/json"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ts3_training_" + settings.mode + ".ipynb";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = "已生成笔记本。在 Colab 选择「文件 → 上传笔记本」，上传后运行全部单元格。";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   form.elements.mode.addEventListener("change", () => {
     const smoke = form.elements.mode.value === "smoke";
     form.elements.epochs.disabled = smoke;
@@ -222,14 +264,16 @@
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    start({
+    const settings = {
       mode: form.elements.mode.value,
       epochs: form.elements.epochs.valueAsNumber,
       batch_size: form.elements.batch_size.valueAsNumber,
       learning_rate: form.elements.learning_rate.valueAsNumber,
       device: form.elements.device.value,
       augment: form.elements.augment.checked,
-    }, "train");
+    };
+    if (online) downloadNotebook(settings);
+    else start(settings, "train");
   });
   element("prepare-data").addEventListener("click", () => start({mode: "prepare"}, "prepare"));
   runSelect.addEventListener("change", () => {
@@ -240,15 +284,19 @@
   activateModel.addEventListener("click", async () => {
     activateModel.disabled = true;
     const status = element("activation-status");
-    status.textContent = "正在加载到 CPU…";
+    status.textContent = online ? "正在加载浏览器模型…" : "正在加载到 CPU…";
     try {
-      const response = await fetch("/api/model", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({run: runSelect.value}),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      activeRun = result.run;
+      const run = runSelect.value;
+      if (online) await globalThis.ts3SelectBrowserModel(run);
+      else {
+        const response = await fetch("/api/model", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({run}),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+      }
+      activeRun = run;
       element("reset").click();
       status.textContent = "已切换，打开「实时推理」进行识别。";
     } catch (error) {
@@ -258,7 +306,7 @@
     }
   });
   refresh();
-  setInterval(() => {
+  if (!online) setInterval(() => {
     if (activeSection !== "inference") refresh();
   }, 1400);
 })();

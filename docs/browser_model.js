@@ -226,16 +226,34 @@
     module.exports = {createPredictor};
     return;
   }
-  let load;
+  const modelFiles = new Map([["baseline", "./model.json"], ["full", "./model-gpu.json"]]);
+  const predictors = new Map();
+  let current = "baseline";
+
+  async function loadModel(run) {
+    if (!modelFiles.has(run)) throw new Error("这一训练记录没有浏览器模型。");
+    if (!predictors.has(run)) {
+      const pending = fetch(modelFiles.get(run)).then((response) => {
+        if (!response.ok) throw new Error("模型加载失败，请检查网络后重试。");
+        return response.json();
+      }).then(createPredictor).catch((error) => {
+        predictors.delete(run);
+        throw error;
+      });
+      predictors.set(run, pending);
+    }
+    return predictors.get(run);
+  }
+
+  globalThis.ts3SelectBrowserModel = async (run) => {
+    await loadModel(run);
+    current = run;
+  };
+
   globalThis.ts3BrowserPredict = async (clip, signal) => {
-    load ??= fetch("./model.json").then((response) => {
-      if (!response.ok) throw new Error("模型加载失败，请检查网络后重试。");
-      return response.json();
-    }).then(createPredictor).catch((error) => {
-      load = null;
-      throw error;
-    });
-    const [predict, buffer] = await Promise.all([load, clip instanceof ArrayBuffer ? clip : clip.arrayBuffer()]);
+    const [predict, buffer] = await Promise.all([
+      loadModel(current), clip instanceof ArrayBuffer ? clip : clip.arrayBuffer(),
+    ]);
     signal?.throwIfAborted();
     return predict(buffer);
   };

@@ -11,15 +11,15 @@ from audio_features import MEL_FILTERS
 from keyword_model import load_cpu_model
 
 PROJECT = Path(__file__).resolve().parent
-CHECKPOINT = PROJECT / "outputs" / "training" / "full"
+TRAINING = PROJECT / "outputs" / "training"
 WEB = PROJECT / "demo_web"
 DESTINATION = PROJECT / "docs"
 REPOSITORY = "https://github.com/hunier123/-ts3-keyword-spotting"
 
 
-def export_model():
-    weights = CHECKPOINT / "best_model.pt"
-    model, config = load_cpu_model(weights, CHECKPOINT / "model_config.json")
+def export_model(checkpoint):
+    weights = checkpoint / "best_model.pt"
+    model, config = load_cpu_model(weights, checkpoint / "model_config.json")
     layers = model.layers
 
     def serialize_convolution(conv, norm):
@@ -50,34 +50,51 @@ def export_model():
 
 def export_html():
     page = (WEB / "index.html").read_text(encoding="utf-8")
-    head, main = page.split("  <main>\n", 1)
-    _, inference = main.split('<div data-section="inference">', 1)
-    head = head.replace('href="/styles.css"', 'href="./styles.css"')
-    head = head.replace('  <script src="/workbench.js" defer></script>\n', '')
-    head = head.replace('  <script src="/app.js" defer></script>',
+    page = page.replace('href="/styles.css"', 'href="./styles.css"')
+    page = page.replace('src="/workbench.js"', 'src="./workbench.js"')
+    page = page.replace('  <script src="/app.js" defer></script>',
                         '  <script src="./browser_model.js" defer></script>\n'
                         '  <script src="./app.js" defer></script>')
-    head = head.replace('本地 CPU', '浏览器推理')
-    inference = inference.replace("CPU 推理 · 初始完整训练",
-                                  "浏览器运行完整训练权重。上传的 WAV 和麦克风音频均在本设备中处理。")
+    page = page.replace('<body>', '<body data-runtime="pages">').replace('本地 CPU</span>', '在线演示</span>')
+    page = page.replace('CPU 推理 · 初始完整训练', '浏览器推理 · 初始完整训练')
     navigation = f"""    <nav class="workbench-actions" aria-label="课程材料">
       <a href="{REPOSITORY}">项目与复现说明</a>
       <a href="{REPOSITORY}/tree/main/outputs/training/full">训练图表与测试结果</a>
       <a href="{REPOSITORY}/tree/main/outputs/defense">答辩材料</a>
     </nav>
-    <p class="inference-model">试跑顺序：点击内置 yes → 开始识别 → go → 开始识别 → yes → 开始识别。也可以使用自己的麦克风。</p>
-    <div data-section="inference">"""
-    return head + "  <main>\n" + navigation + inference
+"""
+    return page.replace('  </main>\n', navigation + '  </main>\n')
+
+
+def export_training_results():
+    runs = {}
+    for key, folder, model_name in (("baseline", "full", "model.json"), ("full", "gpu", "model-gpu.json")):
+        checkpoint = TRAINING / folder
+        assets = DESTINATION / "artifacts" / key
+        assets.mkdir(parents=True, exist_ok=True)
+        files = ("best_model.pt", "model_config.json", "test_metrics.json", "training_history.json",
+                 "cpu_verification.json", "training_curves.png", "confusion_matrix.png")
+        for name in files:
+            shutil.copyfile(checkpoint / name, assets / name)
+        runs[key] = {"files": files}
+        for field, name in (("metrics", "test_metrics.json"), ("history", "training_history.json"),
+                            ("cpu", "cpu_verification.json")):
+            runs[key][field] = json.loads((checkpoint / name).read_text(encoding="utf-8"))
+        write_json(DESTINATION / model_name, export_model(checkpoint))
+    write_json(DESTINATION / "workbench.json", {"runs": runs, "job": None})
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def main():
     DESTINATION.mkdir(exist_ok=True)
     (DESTINATION / ".nojekyll").touch()
     (DESTINATION / "index.html").write_text(export_html(), encoding="utf-8")
-    (DESTINATION / "model.json").write_text(
-        json.dumps(export_model(), separators=(",", ":")) + "\n", encoding="utf-8"
-    )
-    for name in ("app.js", "browser_model.js", "mic-processor.js", "styles.css"):
+    export_training_results()
+    shutil.copyfile(PROJECT / "ts3_training.ipynb", DESTINATION / "training.ipynb")
+    for name in ("app.js", "browser_model.js", "mic-processor.js", "styles.css", "workbench.js"):
         shutil.copyfile(WEB / name, DESTINATION / name)
     samples = DESTINATION / "samples"
     samples.mkdir(exist_ok=True)

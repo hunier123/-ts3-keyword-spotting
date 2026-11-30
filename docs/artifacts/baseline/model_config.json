@@ -1,0 +1,32 @@
+{
+  "architecture": "keyword_cnn_v1",
+  "labels": [
+    "go",
+    "yes",
+    "unknown",
+    "silence"
+  ],
+  "preprocessing": {
+    "sample_rate": 16000,
+    "clip_samples": 16000,
+    "fft_size": 400,
+    "hop_length": 160,
+    "mel_bands": 64,
+    "min_hz": 20,
+    "max_hz": 8000.0,
+    "power_floor": 1e-10,
+    "feature_shape": [
+      64,
+      101
+    ],
+    "input_db_range": [
+      -100.0,
+      0.0
+    ]
+  },
+  "thresholds": {
+    "go": 0.5,
+    "yes": 0.42
+  },
+  "training_mode": "full"
+}

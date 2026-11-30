@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./browser_model.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./workbench.js" defer></script>
 </head>
-<body>
+<body data-runtime="pages">
   <header class="masthead">
     <div class="masthead-inner">
       <div class="brand">
@@ -18,19 +19,78 @@
           <span>TS-3 课程演示</span>
         </div>
       </div>
-      <span class="runtime"><i></i>浏览器推理</span>
+      <span class="runtime"><i></i>在线演示</span>
     </div>
   </header>
 
   <main>
-    <nav class="workbench-actions" aria-label="课程材料">
-      <a href="https://github.com/hunier123/-ts3-keyword-spotting">项目与复现说明</a>
-      <a href="https://github.com/hunier123/-ts3-keyword-spotting/tree/main/outputs/training/full">训练图表与测试结果</a>
-      <a href="https://github.com/hunier123/-ts3-keyword-spotting/tree/main/outputs/defense">答辩材料</a>
+    <nav class="project-nav" aria-label="项目功能">
+      <button type="button" data-section-button="data">数据准备</button>
+      <button type="button" data-section-button="training">模型训练</button>
+      <button type="button" data-section-button="evaluation">结果评估</button>
+      <button type="button" data-section-button="inference" aria-current="page">实时推理</button>
     </nav>
-    <p class="inference-model">试跑顺序：点击内置 yes → 开始识别 → go → 开始识别 → yes → 开始识别。也可以使用自己的麦克风。</p>
+    <section class="card process-card" data-section="data" hidden>
+      <h2>数据准备</h2>
+      <p>Speech Commands v0.02 使用官方训练、验证和测试划分。背景声按原始录音划分，再切成约 1 秒的片段。</p>
+      <ol class="pipeline" aria-label="预处理流程">
+        <li>读取 WAV</li><li>16 kHz 单声道 · 1 秒</li><li>64 频带对数梅尔频谱</li><li>四类标签</li>
+      </ol>
+      <div class="table-scroll">
+        <table class="workbench-table">
+          <caption>完整训练使用的数据划分，单位为片段</caption>
+          <thead><tr><th scope="col">划分</th><th scope="col">go</th><th scope="col">yes</th><th scope="col">其他词</th><th scope="col">静音／背景声</th></tr></thead>
+          <tbody id="dataset-counts"></tbody>
+        </table>
+      </div>
+      <div class="workbench-actions">
+        <button id="prepare-data" class="action-button" type="button">准备或验证本地数据</button>
+        <a id="prepare-colab" href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_preprocessing.ipynb" hidden>在 Colab 查看预处理</a>
+        <a href="https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz">下载官方数据集</a>
+      </div>
+      <p id="prepare-status" role="status"></p>
+      <pre id="prepare-log" class="job-log" aria-label="数据准备日志" hidden></pre>
+    </section>
+    <section class="card process-card" data-section="training" hidden>
+      <h2>模型训练</h2>
+      <p>三层卷积提取对数梅尔频谱特征，再通过池化和全连接层输出四类。训练使用 AdamW 和加权交叉熵，根据验证集宏平均召回率选权重。</p>
+      <form id="train-form">
+        <div class="training-fields">
+          <label>运行模式<select name="mode"><option value="smoke">快速验证 · 固定 1 轮</option><option value="full">完整训练与测试</option></select></label>
+          <label>训练轮数<input name="epochs" type="number" value="1" min="1" max="100" required disabled></label>
+          <label>批大小<input name="batch_size" type="number" value="128" min="1" max="512" required></label>
+          <label>学习率<input name="learning_rate" type="number" value="0.002" min="0.000001" max="0.1" step="any" required></label>
+          <label>训练设备<select name="device" aria-describedby="training-device-info"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda" disabled>CUDA GPU</option></select></label>
+        </div>
+        <label class="augmentation-option"><input name="augment" type="checkbox"> 对训练频谱做随机时间遮挡和频带遮挡</label>
+        <button id="start-training" type="submit" class="action-button">开始训练</button>
+      </form>
+      <p id="training-device-info">正在检查本机训练设备…</p>
+      <p id="training-help">训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
+      <div id="online-training-links" class="workbench-actions" hidden>
+        <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb">在 Colab 打开默认训练</a>
+        <a href="https://colab.research.google.com/#create=true">打开 Colab 并上传已下载的笔记本</a>
+      </div>
+      <p id="train-status" role="status">请选择运行模式。</p>
+      <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
+      <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>
+    </section>
+    <section class="card process-card" data-section="evaluation" hidden>
+      <div class="evaluation-heading">
+        <h2>结果评估</h2>
+        <label>训练记录 <select id="eval-run"></select></label>
+      </div>
+      <div id="eval-metrics" class="metric-grid"></div>
+      <p id="eval-summary" role="status"></p>
+      <div id="eval-plots" class="plot-grid"></div>
+      <div id="eval-downloads" class="workbench-actions"></div>
+      <div class="workbench-actions">
+        <button id="activate-model" type="button" class="action-button" hidden>用于实时推理</button>
+        <span id="activation-status" role="status"></span>
+      </div>
+    </section>
     <div data-section="inference">
-      <p id="active-model" class="inference-model">浏览器运行完整训练权重。上传的 WAV 和麦克风音频均在本设备中处理。</p>
+      <p id="active-model" class="inference-model">浏览器推理 · 初始完整训练</p>
     <section class="status-panel" aria-label="控制状态">
       <div class="status-copy">
         <div class="status-caption"><i></i>当前状态</div>
@@ -122,6 +182,11 @@
       </div>
     </section>
     </div>
+    <nav class="workbench-actions" aria-label="课程材料">
+      <a href="https://github.com/hunier123/-ts3-keyword-spotting">项目与复现说明</a>
+      <a href="https://github.com/hunier123/-ts3-keyword-spotting/tree/main/outputs/training/full">训练图表与测试结果</a>
+      <a href="https://github.com/hunier123/-ts3-keyword-spotting/tree/main/outputs/defense">答辩材料</a>
+    </nav>
   </main>
 </body>
 </html>

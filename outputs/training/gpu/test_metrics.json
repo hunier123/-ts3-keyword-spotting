@@ -1,0 +1,108 @@
+{
+  "dataset": "https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz",
+  "training_device": "cuda",
+  "seed": 42,
+  "dataset_counts": {
+    "train": {
+      "go": 3106,
+      "yes": 3228,
+      "unknown": 78509,
+      "silence": 549
+    },
+    "validation": {
+      "go": 372,
+      "yes": 397,
+      "unknown": 9212,
+      "silence": 61
+    },
+    "test": {
+      "go": 402,
+      "yes": 419,
+      "unknown": 10184,
+      "silence": 61
+    }
+  },
+  "background_sources": {
+    "train": [
+      "doing_the_dishes.wav",
+      "dude_miaowing.wav",
+      "pink_noise.wav",
+      "white_noise.wav"
+    ],
+    "validation": [
+      "exercise_bike.wav"
+    ],
+    "test": [
+      "running_tap.wav"
+    ]
+  },
+  "best_epoch": 6,
+  "thresholds": {
+    "go": 0.5,
+    "yes": 0.46
+  },
+  "test_accuracy_top1": 0.9415326224471353,
+  "test_confusion_top1": [
+    [
+      361,
+      0,
+      41,
+      0
+    ],
+    [
+      1,
+      371,
+      47,
+      0
+    ],
+    [
+      508,
+      47,
+      9626,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      61
+    ]
+  ],
+  "go_miss_rate": {
+    "count": 42,
+    "total": 402,
+    "rate": 0.1044776119402985
+  },
+  "go_false_trigger_rate": {
+    "count": 504,
+    "total": 10664,
+    "rate": 0.047261815453863466
+  },
+  "go_false_trigger_by_label": {
+    "yes": {
+      "count": 1,
+      "total": 419,
+      "rate": 0.002386634844868735
+    },
+    "unknown": {
+      "count": 503,
+      "total": 10184,
+      "rate": 0.04939120188531029
+    },
+    "silence": {
+      "count": 0,
+      "total": 61,
+      "rate": 0.0
+    }
+  },
+  "yes_success_rate_when_awake": {
+    "count": 371,
+    "total": 419,
+    "rate": 0.8854415274463007
+  },
+  "yes_false_trigger_rate_when_awake": {
+    "count": 47,
+    "total": 10647,
+    "rate": 0.004414389029773645
+  }
+}

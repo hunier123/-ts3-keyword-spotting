@@ -2,12 +2,14 @@
 
 **[打开在线演示](https://hunier123.github.io/-ts3-keyword-spotting/)**
 
-在线演示可直接使用内置样例、上传 WAV 或开启麦克风。用内置样例时，每次点击关键词后再点「开始识别」。先试 `yes` 看界面保持待唤醒，再试 `go` 唤醒，最后试 `yes` 打开识别记录。模型在浏览器中运行，音频留在使用者的设备上。
+在线演示与本地版使用同样的四个功能区。数据准备展示官方划分和预处理，模型训练支持打开 Colab 或下载带参数的笔记本，结果评估可以对照 CPU 和 RTX 4060 的完整训练结果。实时推理支持内置样例、上传 WAV 和麦克风，音频留在使用者的设备上。
+
+用内置样例时，每次选择关键词后点击「开始识别」。依次试 `yes` 保持待唤醒、`go` 唤醒，再用 `yes` 打开识别记录。
 
 | 查看内容 | 入口 |
 | --- | --- |
 | 复现训练 | [Colab GPU 训练笔记本](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb) · [训练代码包](ts3_training_code.zip) · [本地 GPU / CPU 说明](#本地-cpu-演示) |
-| 已完成的训练与测试 | [测试指标](outputs/training/full/test_metrics.json) · [训练曲线](outputs/training/full/training_curves.png) · [混淆矩阵](outputs/training/full/confusion_matrix.png) |
+| 已完成的训练与测试 | [CPU 基准结果](outputs/training/full/) · [RTX 4060 训练结果](outputs/training/gpu/) |
 | 答辩材料 | [答辩 PPT](outputs/defense/TS-3_语音关键词识别_结课答辩.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt) |
 
 项目用短 WAV 的对数梅尔频谱训练四分类 CNN，识别 `go`、`yes`、其他词和静音／背景声。
@@ -41,10 +43,10 @@
 
 ## 在 Google Colab 训练与下载结果
 
-1. 下载 [训练笔记本](ts3_training.ipynb) 和 [训练代码包](ts3_training_code.zip)。把笔记本上传到 Colab，然后在「运行时 → 更改运行时类型」选择 GPU。
-2. 从上往下运行单元格。第一格会提示上传代码包。首次运行会下载约 2.43 GB 的官方完整数据，并写入约 2.8 GB 的特征缓存。在同一运行时内，后续训练能复用缓存。
-3. 小样本单元格每类最多使用 32 条训练音频和 16 条验证音频。看到 CPU 加载并比对成功后，运行完整训练单元格。默认训练 8 轮。
-4. 运行最后一格查看指标和图表，并下载 `ts3_training_results.zip`。也可以从左侧文件面板获取 `/content/ts3-keyword-spotting/outputs/training/full/` 下的文件。
+1. [在 Colab 打开默认训练](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)，或在在线演示的「模型训练」下载带参数的笔记本，再上传到 Colab。
+2. 想用 GPU 时，在「运行时 → 更改运行时类型」选择 GPU。默认使用自动设备，有 GPU 时优先使用 CUDA。默认模式为 `full`，训练 8 轮。将 `mode` 改为 `smoke` 可只验证一轮和 CPU 加载。
+3. 从上往下运行。代码包会自动从公开仓库下载。首次训练需要下载约 2.43 GB 官方数据并生成约 2.8 GB 特征缓存。同一运行时里的后续训练可复用缓存。
+4. 运行最后一格查看结果并下载产物 ZIP。完整训练会生成测试指标、训练曲线和混淆矩阵。
 
 本地也可运行。安装项目依赖后，在项目目录执行：
 
@@ -160,4 +162,4 @@ python train_ts3.py --mode full --epochs 8 --batch-size 128 --learning-rate 0.00
 
 ## 更新在线演示
 
-在已安装项目依赖的环境运行 `python build_pages.py`。脚本将原始完整训练的 PyTorch 权重导出为静态模型，并把推理页面组装到 `docs/`。GitHub Pages 从 `main` 分支的 `/docs` 发布。训练请使用本地网页或 Colab 笔记本。
+在已安装项目依赖的环境运行 `python build_pages.py`。脚本将已发布训练记录的 PyTorch 权重导出为浏览器模型，把网页、测试产物和训练笔记本组装到 `docs/`。GitHub Pages 从 `main` 分支的 `/docs` 发布。
