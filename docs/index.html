@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./browser_model.js" defer></script>
   <script src="./browser_training.js" defer></script>
+  <script src="./evaluation_import.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./workbench.js" defer></script>
 </head>
@@ -83,6 +84,10 @@
         <label>训练记录 <select id="eval-run"></select></label>
       </div>
       <div id="eval-metrics" class="metric-grid"></div>
+      <div id="eval-import" class="workbench-actions" hidden>
+        <label>导入训练结果 <input id="eval-files" type="file" accept=".zip,.json,.png,.pt" multiple></label>
+        <span id="eval-import-status" role="status">可选 Colab 结果 ZIP，或同时选择解压后的评估文件。</span>
+      </div>
       <p id="eval-summary" role="status"></p>
       <div id="eval-plots" class="plot-grid"></div>
       <div id="eval-downloads" class="workbench-actions"></div>

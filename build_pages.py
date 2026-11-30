@@ -57,6 +57,7 @@ def export_html():
     page = page.replace('  <script src="/app.js" defer></script>',
                         '  <script src="./browser_model.js" defer></script>\n'
                         '  <script src="./browser_training.js" defer></script>\n'
+                        '  <script src="./evaluation_import.js" defer></script>\n'
                         '  <script src="./app.js" defer></script>')
     page = page.replace('<body>', '<body data-runtime="pages">').replace('本地 CPU</span>', '在线演示</span>')
     page = page.replace('CPU 推理 · 初始完整训练', '浏览器推理 · 初始完整训练')
@@ -97,7 +98,8 @@ def main():
     (DESTINATION / "index.html").write_text(export_html(), encoding="utf-8")
     export_training_results()
     shutil.copyfile(PROJECT / "ts3_training.ipynb", DESTINATION / "training.ipynb")
-    for name in ("app.js", "browser_model.js", "browser_training.js", "mic-processor.js", "styles.css", "workbench.js"):
+    for name in ("app.js", "browser_model.js", "browser_training.js", "evaluation_import.js",
+                 "mic-processor.js", "styles.css", "workbench.js"):
         shutil.copyfile(WEB / name, DESTINATION / name)
     shutil.copytree(WEB / "vendor", DESTINATION / "vendor", dirs_exist_ok=True)
     subset = load_smoke_features(PROJECT / "demo_samples" / "quick_training_features.npz")

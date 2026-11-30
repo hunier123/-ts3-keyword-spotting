@@ -13,6 +13,8 @@
     yes_success_rate_when_awake: "yes 触发成功率",
   };
   let runs = {};
+  const imported = new Map();
+  let artifactUrls = [];
   let activeSection = "inference";
   let requestPending = false;
   let loading = false;
@@ -107,17 +109,19 @@
 
   function renderEvaluation() {
     const name = runSelect.value;
-    const run = runs[name];
+    const run = imported.get(name) || runs[name];
     const metrics = element("eval-metrics");
     const plots = element("eval-plots");
     const downloads = element("eval-downloads");
     for (const node of [metrics, plots, downloads]) node.replaceChildren();
+    artifactUrls.forEach((url) => URL.revokeObjectURL(url));
+    artifactUrls = [];
     if (!run) return;
 
     const test = run.metrics;
     let summary = "最佳轮次 " + run.history.best_epoch + "。";
     const settings = run.history.settings;
-    if (settings) {
+    if (typeof settings?.device === "string") {
       summary += " 训练设置为 " + settings.device.toUpperCase() + "、批大小 " + settings.batch_size +
         "、学习率 " + settings.learning_rate + "、频谱遮挡" + (settings.augmentation ? "开启。" : "关闭。");
     }
@@ -129,19 +133,26 @@
         add(card, "strong", percent(entry.rate));
         add(card, "span", label + " · " + entry.count + "/" + entry.total);
       }
-      const falseByLabel = Object.entries(test.go_false_trigger_by_label);
+      const falseByLabel = Object.entries(test.go_false_trigger_by_label || {}).filter(
+        ([label, value]) => ["yes", "unknown", "silence"].includes(label) && Number.isInteger(value?.count));
       const names = {yes: "yes", unknown: "其他词", silence: "静音／背景声"};
       summary += "测试集准确率 " + percent(test.test_accuracy_top1) + "。";
-      summary += " go 误唤醒来源为 " + falseByLabel.map(([label, entry]) => {
+      if (falseByLabel.length) summary += " go 误唤醒来源为 " + falseByLabel.map(([label, entry]) => {
         return names[label] + " " + entry.count + "/" + entry.total;
-      }).join("、") + "。yes 指标以系统已唤醒为前提。";
+      }).join("、") + "。";
+      summary += "yes 指标以系统已唤醒为前提。";
     } else {
       summary += "快速验证仅使用少量训练和验证样本，用于检查训练与导出流程。";
       const last = run.history.epochs.at(-1);
       summary += " 验证集宏平均召回率 " + percent(last.validation_macro_recall) + "。";
     }
     element("eval-summary").textContent = summary;
-    const artifact = (file) => (online ? "./artifacts/" : "/artifacts/") + name + "/" + file;
+    const artifact = (file) => {
+      if (!run.blobs) return (online ? "./artifacts/" : "/artifacts/") + name + "/" + file;
+      const url = URL.createObjectURL(run.blobs[file]);
+      artifactUrls.push(url);
+      return url;
+    };
     for (const [file, label] of [["training_curves.png", "训练损失与验证召回率"], ["confusion_matrix.png", "独立测试集混淆矩阵"]]) {
       if (!run.files.includes(file)) continue;
       const figure = add(plots, "figure");
@@ -213,7 +224,8 @@
         for (const [key, label] of Object.entries(runLabels)) {
           if (runs[key]) add(runSelect, "option", label).value = key;
         }
-        if (runs[current]) runSelect.value = current;
+        for (const run of imported.values()) add(runSelect, "option", run.name).value = run.id;
+        if (runs[current] || imported.has(current)) runSelect.value = current;
         const counts = (runs.full || runs.baseline)?.metrics?.dataset_counts;
         const body = element("dataset-counts");
         body.replaceChildren();
@@ -376,6 +388,42 @@
     }
   });
   sectionButtons.find((button) => "#" + button.dataset.sectionButton === window.location.hash)?.click();
+  if (online) {
+    element("eval-import").hidden = false;
+    const input = element("eval-files");
+    const status = element("eval-import-status");
+    const importer = globalThis.ts3EvaluationImport;
+    const restore = importer.records().then((records) => {
+      for (const record of records) {
+        imported.set(record.id, record);
+        add(runSelect, "option", record.name).value = record.id;
+      }
+    }).catch(() => { status.textContent = "浏览器存储不可用，导入记录仅保留到页面关闭。"; });
+    input.addEventListener("change", async () => {
+      const files = [...input.files];
+      if (!files.length) return;
+      input.disabled = true;
+      try {
+        await restore;
+        const run = await importer.read(files);
+        run.id = "import-" + crypto.randomUUID();
+        run.name = "导入 · " + (files.length === 1 && /\.zip$/i.test(files[0].name)
+          ? files[0].name.replace(/\.zip$/i, "") : "完整训练") + " · " + new Date().toLocaleTimeString("zh-CN");
+        imported.set(run.id, run);
+        add(runSelect, "option", run.name).value = run.id;
+        runSelect.value = run.id;
+        renderEvaluation();
+        renderActiveModel();
+        status.textContent = "已导入，仅保存在当前浏览器。";
+        await importer.records(run).catch(() => { status.textContent = "已导入，本次页面关闭后不会保留。"; });
+      } catch (error) {
+        status.textContent = "导入失败。" + error.message;
+      } finally {
+        input.value = "";
+        input.disabled = false;
+      }
+    });
+  }
   refresh();
   if (!online) setInterval(() => {
     if (activeSection !== "inference") refresh();
