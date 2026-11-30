@@ -280,7 +280,7 @@
       link.download = "ts3_training_" + settings.mode + ".ipynb";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status.textContent = "已生成笔记本。在 Colab 选择「文件 → 上传笔记本」，上传后运行全部单元格。";
+      status.textContent = "已下载 ts3_training_full.ipynb。打开 Colab 后选择「文件 → 上传笔记本」，上传后运行全部单元格。";
     } catch (error) {
       status.textContent = error.message;
     } finally {
