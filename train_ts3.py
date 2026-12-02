@@ -13,7 +13,7 @@ from torch import nn
 
 from audio_features import FEATURE_SHAPE, PREPROCESSING, model_input
 from keyword_model import ARCHITECTURE, KeywordCNN, load_cpu_model
-from speech_data import DATASET_URL, LABELS, NOISE_FILES, prepare_cache
+from speech_data import DATASET_URL, LABELS, NOISE_FILES, prepare_cache, verify_cache
 
 TARGETS = ("go", "yes")
 SEED = 42
@@ -312,7 +312,15 @@ def main():
         parser.error("--smoke-features is only available for smoke training")
     if args.prepare_only:
         cache = prepare_cache(args.data_dir)
-        print((cache / "manifest.json").read_text(encoding="utf-8"), flush=True)
+        counts = verify_cache(args.data_dir, cache)
+        output = args.output_dir / "prepare"
+        output.mkdir(parents=True, exist_ok=True)
+        write_json(output / "dataset_verification.json", {
+            "dataset_counts": counts,
+            "background_sources": NOISE_FILES,
+        })
+        print("Official splits, speakers, background recordings and feature cache verified.", flush=True)
+        print(json.dumps(counts, indent=2), flush=True)
         return
     run(args)
 

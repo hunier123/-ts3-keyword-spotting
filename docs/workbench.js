@@ -22,22 +22,31 @@
   let browserJob = null;
   let browserModel = null;
   let browserGpu;
+  let datasetView;
 
   if (online) {
     element("prepare-data").hidden = true;
     element("prepare-colab").hidden = false;
     element("online-training-links").hidden = false;
+    form.elements.mode.options[0].textContent = "浏览器本机训练 · 小样本";
+    form.elements.mode.options[1].textContent = "Colab · 完整训练与测试";
+    form.elements.epochs.disabled = false;
+    form.elements.epochs.value = 3;
   }
 
   function updateOnlineTrainingControls() {
     if (!online) return;
-    if (!form.elements.epochs.disabled) {
+    if (form.elements.mode.value === "full") {
       const gpu = form.elements.device.querySelector('option[value="cuda"]');
       gpu.textContent = "CUDA GPU · Colab";
       gpu.disabled = false;
       element("training-device-info").textContent = "完整训练在 Colab 执行。选 CUDA GPU 时，请先切换到 GPU 运行时。";
       element("training-help").textContent = "下载带当前参数的笔记本，上传到 Colab 后运行。完整训练首次需要下载官方数据。";
       element("start-training").textContent = "下载完整训练笔记本";
+      element("train-status").textContent = "配置后可下载 Colab 训练笔记本。";
+      for (const id of ["actual-training-device", "train-progress", "train-log", "export-browser-model"]) {
+        element(id).hidden = true;
+      }
       return;
     }
     const gpu = form.elements.device.querySelector('option[value="cuda"]');
@@ -48,9 +57,11 @@
     element("training-device-info").textContent = browserGpu
       ? `检测到 WebGL 图形设备：${browserGpu}。自动选择优先用 GPU。`
       : "没有检测到可用的硬件 WebGL。快速验证可用本机 CPU。";
-    element("training-help").textContent = "快速验证在浏览器实际训练一轮。使用 128 条训练频谱、64 条验证频谱，生成日志并可下载模型。";
+    element("training-help").textContent = "浏览器在本机使用 128 条训练频谱和 64 条验证频谱，按设置连续训练多轮。完成后可下载模型。";
     element("start-training").textContent = "开始训练";
-    element("train-status").textContent = browserJob ? element("train-status").textContent : "可开始一轮小样本训练。";
+    if (browserJob) renderJob(browserJob);
+    else element("train-status").textContent = "选择轮数后可以开始训练。";
+    element("export-browser-model").hidden = !browserModel || browserJob?.state === "running";
   }
 
   const sectionButtons = [...document.querySelectorAll("[data-section-button]")];
@@ -80,6 +91,35 @@
   }
 
   const percent = (fraction) => (fraction * 100).toFixed(2) + "%";
+
+  function renderDataset(counts, verification) {
+    const view = JSON.stringify([counts, Boolean(verification)]);
+    if (view === datasetView) return;
+    datasetView = view;
+    const body = element("dataset-counts");
+    const caption = element("dataset-caption");
+    const status = element("dataset-verification");
+    body.replaceChildren();
+    caption.textContent = verification
+      ? "最近一次本机核验的数据划分，单位为片段"
+      : "完整训练记录中的数据划分，单位为片段";
+    status.hidden = !verification;
+    status.textContent = verification
+      ? "核验通过。官方清单、说话人隔离、背景录音分组与本地特征缓存一致。"
+      : "";
+    if (!counts) return;
+    const labels = ["go", "yes", "unknown", "silence"];
+    const splits = [["train", "训练集"], ["validation", "验证集"], ["test", "测试集"]];
+    const totals = splits.map(([key]) => labels.reduce((sum, label) => sum + counts[key][label], 0));
+    const total = totals.reduce((sum, count) => sum + count, 0);
+    for (const [index, [key, name]] of splits.entries()) {
+      const row = add(body, "tr");
+      add(row, "th", name).scope = "row";
+      add(row, "td", totals[index].toLocaleString("zh-CN"));
+      add(row, "td", percent(totals[index] / total));
+      for (const label of labels) add(row, "td", counts[key][label].toLocaleString("zh-CN"));
+    }
+  }
 
   function renderTrainingDevice(device) {
     const cudaOption = form.elements.device.querySelector('option[value="cuda"]');
@@ -176,7 +216,7 @@
     if (!job) return;
     const preparing = job.mode === "prepare";
     const prefix = preparing ? "prepare" : "train";
-    const label = preparing ? "数据准备" : runLabels[job.mode].replace("最近一次", "");
+    const label = preparing ? "数据准备" : online ? "浏览器本机训练" : runLabels[job.mode].replace("最近一次", "");
     const log = element(prefix + "-log");
     const content = job.log.join("\n");
     if (log.textContent !== content) {
@@ -187,17 +227,20 @@
     const progress = element("train-progress");
     let message = label + " · " + statusLabels[job.state];
     if (!preparing) {
+      const actualDevice = element("actual-training-device");
+      actualDevice.hidden = !job.device;
+      actualDevice.textContent = job.device ? "实际训练设备 · " + job.device : "";
       const epochs = job.log.map((line) => /^Epoch (\d+)\/(\d+) /.exec(line)).filter(Boolean);
-      if (epochs.length) {
+      if (online && busy) {
+        progress.max = job.epochs;
+        progress.value = job.progress?.value ?? 0;
+        progress.hidden = false;
+        if (job.progress) message += " · " + job.progress.message;
+      } else if (epochs.length) {
         progress.max = Number(epochs.at(-1)[2]);
         progress.value = Number(epochs.at(-1)[1]);
         progress.hidden = false;
         message += " · " + progress.value + "/" + progress.max + " 轮";
-      } else if (job.progress && busy) {
-        progress.max = 128;
-        progress.value = Number(job.progress.split("/")[0]);
-        progress.hidden = false;
-        message += " · " + job.progress;
       } else {
         progress.hidden = true;
       }
@@ -226,20 +269,12 @@
         }
         for (const run of imported.values()) add(runSelect, "option", run.name).value = run.id;
         if (runs[current] || imported.has(current)) runSelect.value = current;
-        const counts = (runs.full || runs.baseline)?.metrics?.dataset_counts;
-        const body = element("dataset-counts");
-        body.replaceChildren();
-        for (const [key, label] of [["train", "训练集"], ["validation", "验证集"], ["test", "测试集"]]) {
-          if (!counts?.[key]) continue;
-          const row = add(body, "tr");
-          add(row, "th", label).scope = "row";
-          for (const label of ["go", "yes", "unknown", "silence"]) {
-            add(row, "td", counts[key][label].toLocaleString("zh-CN"));
-          }
-        }
         renderEvaluation();
       }
-      renderJob(online ? browserJob : data.job);
+      const verification = data.dataset_verification;
+      renderDataset(verification?.dataset_counts || (runs.full || runs.baseline)?.metrics?.dataset_counts,
+        verification);
+      if (!online || form.elements.mode.value === "smoke") renderJob(online ? browserJob : data.job);
       renderActiveModel();
     } catch (error) {
       const targets = {data: "prepare-status", training: "train-status", evaluation: "eval-summary"};
@@ -306,11 +341,13 @@
     requestPending = true;
     form.elements.mode.disabled = true;
     download.hidden = true;
-    browserJob = {mode: "smoke", state: "running", log: []};
+    browserJob = {mode: "smoke", state: "running", log: [], epochs: settings.epochs};
+    renderJob(browserJob);
     try {
-      const model = await globalThis.ts3BrowserTraining.train(settings, (line, progress) => {
-        browserJob.log.push(line);
-        browserJob.progress = progress;
+      const model = await globalThis.ts3BrowserTraining.train(settings, (line, update) => {
+        if (line) browserJob.log.push(line);
+        if (update?.device) browserJob.device = update.device;
+        if (update?.value !== undefined) browserJob.progress = update;
         renderJob(browserJob);
       });
       browserModel?.dispose();
@@ -339,10 +376,14 @@
 
   form.elements.mode.addEventListener("change", () => {
     const smoke = form.elements.mode.value === "smoke";
-    form.elements.epochs.disabled = smoke;
-    form.elements.epochs.value = smoke ? 1 : 8;
+    form.elements.epochs.disabled = smoke && !online;
+    form.elements.epochs.value = smoke ? (online ? 3 : 1) : 8;
     updateOnlineTrainingControls();
   });
+  if (!online && new URLSearchParams(window.location.search).get("mode") === "full") {
+    form.elements.mode.value = "full";
+    form.elements.mode.dispatchEvent(new Event("change"));
+  }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const settings = {

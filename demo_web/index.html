@@ -37,11 +37,21 @@
       </ol>
       <div class="table-scroll">
         <table class="workbench-table">
-          <caption>完整训练使用的数据划分，单位为片段</caption>
-          <thead><tr><th scope="col">划分</th><th scope="col">go</th><th scope="col">yes</th><th scope="col">其他词</th><th scope="col">静音／背景声</th></tr></thead>
+          <caption id="dataset-caption">完整训练使用的数据划分，单位为片段</caption>
+          <thead><tr><th scope="col">划分</th><th scope="col">片段数</th><th scope="col">占比</th><th scope="col">go</th><th scope="col">yes</th><th scope="col">unknown（其他词）</th><th scope="col">silence（背景声）</th></tr></thead>
           <tbody id="dataset-counts"></tbody>
         </table>
       </div>
+      <p id="dataset-verification" role="status" hidden></p>
+      <details class="split-details">
+        <summary>查看划分依据</summary>
+        <ul>
+          <li>按官方清单划分。<code>validation_list.txt</code> 中的录音归验证集，<code>testing_list.txt</code> 中的录音归测试集，其余语音归训练集。</li>
+          <li>使用文件名中 <code>_nohash_</code> 前的说话人标识检查归属，同一说话人的录音只能出现在一个集合。</li>
+          <li>背景声先按原始录音文件分组，再切成 1 秒片段，避免来自同一录音的片段跨集合。</li>
+          <li>训练集更新权重，验证集选择最佳模型与唤醒阈值，测试集只用于最终评估。</li>
+        </ul>
+      </details>
       <div class="workbench-actions">
         <button id="prepare-data" class="action-button" type="button">准备或验证本地数据</button>
         <a id="prepare-colab" href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_preprocessing.ipynb" hidden>在 Colab 查看预处理</a>
@@ -65,10 +75,15 @@
         <button id="start-training" type="submit" class="action-button">开始训练</button>
       </form>
       <p id="training-device-info">正在检查本机训练设备…</p>
+      <p id="actual-training-device" hidden></p>
       <p id="training-help">训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
-      <div id="online-training-links" class="workbench-actions" hidden>
-        <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb">在 Colab 现场训练一轮</a>
-        <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_full_training.ipynb">在 Colab 直接打开完整训练（默认 8 轮）</a>
+      <div id="online-training-links" hidden>
+        <div class="workbench-actions">
+          <a href="http://127.0.0.1:8765/?mode=full#training">打开本机完整训练</a>
+          <a href="https://github.com/hunier123/-ts3-keyword-spotting#本地-cpu-演示">本机安装和启动说明</a>
+          <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_full_training.ipynb">在 Colab 打开完整训练（默认 8 轮）</a>
+        </div>
+        <p>在 Windows 启动 <code>start_demo.cmd</code> 后，打开本机完整训练，使用 PyTorch 在本机 CPU 或 NVIDIA CUDA 上运行。</p>
       </div>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>

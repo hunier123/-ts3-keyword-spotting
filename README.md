@@ -2,9 +2,9 @@
 
 **[打开浏览器训练界面](https://hunier123.github.io/-ts3-keyword-spotting/#training)** · **[打开在线推理演示](https://hunier123.github.io/-ts3-keyword-spotting/)** · [在 Colab 现场训练一轮](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)
 
-答辩时打开「浏览器训练界面」，选择「快速验证」并点击「开始训练」。浏览器实际完成一轮 CNN 训练，显示进度、训练损失和验证指标，并可下载 TensorFlow.js 模型。自动选择优先使用硬件 WebGL，未检测到时使用 CPU。
+答辩时打开「浏览器训练界面」，选择「浏览器本机训练 · 小样本」，填写轮数并点击「开始训练」。同一个 CNN 和优化器会连续训练，页面逐轮显示进度、训练损失和验证指标，并可下载 TensorFlow.js 模型。自动选择优先使用硬件 WebGL，未检测到时使用 CPU。
 
-在线演示与本地版使用同样的四个功能区。数据准备展示官方划分和预处理。浏览器快速验证使用与 PyTorch 版相同的四分类 CNN 结构和小样本频谱；导出的 TensorFlow.js 模型标签顺序为 `go`、`yes`、`unknown`、`silence`。完整训练可在 Colab 或本地 PyTorch 环境执行。结果评估提供已完成的 CPU 和 RTX 4060 完整测试结果。实时推理支持内置样例、上传 WAV 和麦克风，音频留在使用者的设备上。
+在线演示与本地版使用同样的四个功能区。数据准备展示官方划分的片段数、占比、四类明细和预处理，本地版可复查实际划分。浏览器训练使用与 PyTorch 版相同的四分类 CNN 结构和小样本频谱。导出的 TensorFlow.js 模型标签顺序为 `go`、`yes`、`unknown`、`silence`。需要用完整数据在本机训练时，先启动 `start_demo.cmd`，再点网页上的「打开本机完整训练」。结果评估提供已完成的 CPU 和 RTX 4060 完整测试结果。实时推理支持内置样例、上传 WAV 和麦克风，音频留在使用者的设备上。
 
 用内置样例时，每次选择关键词后点击「开始识别」。依次试 `yes` 保持待唤醒、`go` 唤醒，再用 `yes` 打开识别记录。
 

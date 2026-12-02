@@ -66,6 +66,8 @@ def scan_archive(archive_path):
                     PurePosixPath(line.strip()).as_posix() for line in entries if line.strip()
                 }
             elif path.suffix == ".wav" and path.parent.name == "_background_noise_":
+                if path.name not in noise_splits or path.name in found_noise:
+                    raise ValueError(f"Unexpected or duplicate background recording: {path.name}")
                 split = noise_splits[path.name]
                 found_noise.add(path.name)
                 with archive.extractfile(member) as source:
@@ -158,3 +160,21 @@ def prepare_cache(data_dir):
                 if not (cache / "manifest.json").is_file():
                     raise
     return cache
+
+
+def verify_cache(data_dir, cache):
+    print("Verifying official split lists, speaker isolation and background recordings...", flush=True)
+    _, speech_labels, background = scan_archive(data_dir / ARCHIVE_NAME)
+    manifest = json.loads((cache / "manifest.json").read_text(encoding="utf-8"))
+    counts = {}
+    for split in SPLITS:
+        expected = speech_labels[split] + [LABELS.index("silence")] * len(background[split])
+        labels = np.load(cache / f"{split}_labels.npy")
+        features = np.load(cache / f"{split}_features.npy", mmap_mode="r")
+        if (not np.array_equal(labels, expected) or labels.dtype != np.int64
+                or features.shape != (len(expected), *FEATURE_SHAPE) or features.dtype != np.float32):
+            raise ValueError(f"{split}: cached labels or feature dimensions do not match the official split")
+        counts[split] = dict(zip(LABELS, np.bincount(labels, minlength=len(LABELS)).tolist()))
+    if counts != manifest:
+        raise ValueError("Cached split counts do not match the split manifest")
+    return counts

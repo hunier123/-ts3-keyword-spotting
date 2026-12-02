@@ -102,8 +102,10 @@ class Workbench:
             active_run = self.active_run
             if active_run == "full" and self.active_directory != self.latest("full"):
                 active_run = "previous-full"
+            prepared = self.latest("prepare")
+            verification = read_json(prepared / "dataset_verification.json") if prepared else None
             return {"job": job, "runs": runs, "active_run": active_run,
-                    "training_device": self.training_device}
+                    "training_device": self.training_device, "dataset_verification": verification}
 
     def start(self, settings):
         if not isinstance(settings, dict):
@@ -164,9 +166,14 @@ class Workbench:
                         log.write(line)
                         log.flush()
                         with self.lock:
-                            job["log"].append(line.rstrip())
+                            entry = line.rstrip()
+                            job["log"].append(entry)
+                            if entry.startswith("Training device: "):
+                                job["device"] = entry.removeprefix("Training device: ").upper()
+                            elif entry.startswith("GPU: "):
+                                job["device"] = "CUDA · " + entry.removeprefix("GPU: ").split(" | ", 1)[0]
                     state = "completed" if process.wait() == 0 else "failed"
-            if state == "completed" and job["mode"] in MODES:
+            if state == "completed":
                 pointer = self.job_root / f"latest-{job['mode']}.json"
                 temporary = output / "latest.json"
                 temporary.write_text(json.dumps({"id": job["id"]}), encoding="utf-8")

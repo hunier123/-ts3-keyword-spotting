@@ -61,9 +61,8 @@
     return [values.subarray(0, trainCount * exampleSize), values.subarray(trainCount * exampleSize)];
   }
 
-  function shuffledIndices(length) {
+  function shuffledIndices(length, seed) {
     const indices = Array.from({length}, (_, i) => i);
-    let seed = 42;
     for (let i = indices.length - 1; i > 0; i--) {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
       const j = seed % (i + 1);
@@ -105,6 +104,9 @@
   const crossEntropy = (tf, targets, logits) => tf.losses.softmaxCrossEntropy(targets, logits).mean();
 
   async function train(settings, report) {
+    if (!Number.isInteger(settings.epochs) || settings.epochs < 1 || settings.epochs > 100) {
+      throw new Error("请输入 1–100 轮。");
+    }
     report("正在加载训练组件与真实小样本…");
     const resource = fetch("./quick-training.f32").then((response) => {
       if (!response.ok) throw new Error("无法读取训练样本，请重试。");
@@ -114,7 +116,7 @@
     const renderer = settings.device === "cpu" ? null : getGpuRenderer();
     if (settings.device === "cuda" && !renderer) throw new Error("此浏览器未检测到可用的硬件 WebGL，请选择 CPU。");
     let useGpu = Boolean(renderer);
-    if (useGpu && !(await tf.setBackend("webgl"))) {
+    if (useGpu && !(await tf.setBackend("webgl").catch(() => false))) {
       if (settings.device === "cuda") throw new Error("WebGL 后端启动失败，请选择 CPU。");
       useGpu = false;
     }
@@ -122,6 +124,8 @@
     await tf.ready();
     report("Training device: " + (useGpu ? "browser GPU (WebGL)" : "browser CPU"));
     if (useGpu) report("GPU: " + renderer);
+    const device = useGpu ? "浏览器 GPU（WebGL） · " + renderer : "浏览器 CPU";
+    report("实际训练设备 · " + device, {device});
     const [training, validation] = parseExamples(bytes);
     report("Training counts: go 32 · yes 32 · unknown 32 · silence 32");
     const model = makeModel(tf);
@@ -129,51 +133,59 @@
     const start = performance.now();
     try {
       const weights = model.trainableWeights.map((weight) => weight.val);
-      // This sample pack is class-balanced, so the reference class weights are all equal.
-      const indices = shuffledIndices(trainCount);
       const batchSize = Math.min(settings.batch_size, trainCount);
-      let loss = 0;
-      for (let offset = 0; offset < trainCount; offset += batchSize) {
-        const selected = indices.slice(offset, offset + batchSize);
-        const batchLoss = tf.tidy(() => {
-          const {inputs, targets} = batchTensors(tf, training, selected, 32, settings.augment);
-          const {value, grads} = tf.variableGrads(() =>
-            crossEntropy(tf, targets, model.apply(inputs, {training: true})), weights);
-          for (const weight of weights) weight.assign(weight.mul(1 - 0.01 * settings.learning_rate));
-          optimizer.applyGradients(grads);
-          return value;
-        });
-        try {
-          loss += (await batchLoss.data())[0] * selected.length;
-        } finally {
-          batchLoss.dispose();
+      // One model and optimizer retain their state between epochs.
+      for (let epoch = 1; epoch <= settings.epochs; epoch++) {
+        // This sample pack is class-balanced, so the reference class weights are all equal.
+        const indices = shuffledIndices(trainCount, 41 + epoch);
+        let loss = 0;
+        for (let offset = 0; offset < trainCount; offset += batchSize) {
+          const selected = indices.slice(offset, offset + batchSize);
+          const batchLoss = tf.tidy(() => {
+            const {inputs, targets} = batchTensors(tf, training, selected, 32, settings.augment);
+            const {value, grads} = tf.variableGrads(() =>
+              crossEntropy(tf, targets, model.apply(inputs, {training: true})), weights);
+            for (const weight of weights) weight.assign(weight.mul(1 - 0.01 * settings.learning_rate));
+            optimizer.applyGradients(grads);
+            return value;
+          });
+          try {
+            loss += (await batchLoss.data())[0] * selected.length;
+          } finally {
+            batchLoss.dispose();
+          }
+          const used = offset + selected.length;
+          report(null,
+            {value: epoch - 1 + 0.9 * used / trainCount,
+             message: `第 ${epoch}/${settings.epochs} 轮 · ${used}/${trainCount} 条训练样本`});
+          await tf.nextFrame();
         }
-        const used = offset + selected.length;
-        report(`训练样本 ${used}/${trainCount} · 平均损失 ${(loss / used).toFixed(4)}`,
-          `${used}/${trainCount} 条训练样本`);
-        await tf.nextFrame();
-      }
-      let validationLoss = 0;
-      const matches = [0, 0, 0, 0];
-      for (let offset = 0; offset < validationCount; offset += 16) {
-        const selected = Array.from({length: 16}, (_, i) => offset + i);
-        const result = tf.tidy(() => {
-          const {inputs, targets, labels} = batchTensors(tf, validation, selected, 16, false);
-          const logits = model.predict(inputs);
-          return {labels, predicted: logits.argMax(1), loss: crossEntropy(tf, targets, logits)};
-        });
-        try {
-          const [predicted, batchLoss] = await Promise.all([result.predicted.data(), result.loss.data()]);
-          validationLoss += batchLoss[0] * selected.length;
-          predicted.forEach((label, i) => { if (label === result.labels[i]) matches[label]++; });
-        } finally {
-          tf.dispose([result.predicted, result.loss]);
+        let validationLoss = 0;
+        const matches = [0, 0, 0, 0];
+        for (let offset = 0; offset < validationCount; offset += 16) {
+          const selected = Array.from({length: 16}, (_, i) => offset + i);
+          const result = tf.tidy(() => {
+            const {inputs, targets, labels} = batchTensors(tf, validation, selected, 16, false);
+            const logits = model.predict(inputs);
+            return {labels, predicted: logits.argMax(1), loss: crossEntropy(tf, targets, logits)};
+          });
+          try {
+            const [predicted, batchLoss] = await Promise.all([result.predicted.data(), result.loss.data()]);
+            validationLoss += batchLoss[0] * selected.length;
+            predicted.forEach((label, i) => { if (label === result.labels[i]) matches[label]++; });
+          } finally {
+            tf.dispose([result.predicted, result.loss]);
+          }
+          await tf.nextFrame();
         }
-        await tf.nextFrame();
+        const correct = matches.reduce((sum, n) => sum + n, 0);
+        const score = (correct / validationCount * 100).toFixed(2) + "%";
+        if (!Number.isFinite(loss) || !Number.isFinite(validationLoss)) {
+          throw new Error(`第 ${epoch} 轮损失无效，请降低学习率后重试。`);
+        }
+        report(`Epoch ${epoch}/${settings.epochs} | train loss ${(loss / trainCount).toFixed(4)} | validation loss ${(validationLoss / validationCount).toFixed(4)} | accuracy ${score} | macro recall ${score} | ${((performance.now() - start) / 1000).toFixed(1)}s`,
+          {value: epoch, message: `已完成 ${epoch}/${settings.epochs} 轮`});
       }
-      const correct = matches.reduce((sum, n) => sum + n, 0);
-      const score = (correct / validationCount * 100).toFixed(2) + "%";
-      report(`Epoch 1/1 | train loss ${(loss / trainCount).toFixed(4)} | validation loss ${(validationLoss / validationCount).toFixed(4)} | accuracy ${score} | macro recall ${score} | ${((performance.now() - start) / 1000).toFixed(1)}s`);
       return model;
     } catch (error) {
       model.dispose();
