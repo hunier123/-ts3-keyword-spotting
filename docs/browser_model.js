@@ -199,7 +199,7 @@
     return pooled;
   }
 
-  function createPredictor(model) {
+  function createPredictor(model, trained) {
     const {config, filters, convolutions, pool, classifier} = model;
     const toSpectrum = spectrumCalculator(config.preprocessing, filters);
     const [height, width] = config.preprocessing.feature_shape;
@@ -208,16 +208,24 @@
     return (buffer) => {
       const spectrum = toSpectrum(readWave(buffer, config.preprocessing));
       const values = Float32Array.from(spectrum.flat(), (dB) => (Math.max(low, Math.min(high, dB)) - low) / (high - low));
+      let logits;
+      if (trained) {
+        logits = globalThis.tf.tidy(()=>Array.from(trained.predict(globalThis.tf.tensor4d(values,[1,height,width,1])).dataSync()));
+      } else {
       const features = convolutions.reduce(convolve, {values, channels: 1, height, width});
       const pooled = averagePool(features, ...pool);
-      const logits = classifier.bias.map((bias, label) => pooled.reduce((sum, value, index) =>
+      logits = classifier.bias.map((bias, label) => pooled.reduce((sum, value, index) =>
         sum + value * classifier.weights[label * pooled.length + index], bias));
+      }
       const maximum = Math.max(...logits);
       const index = logits.indexOf(maximum);
-      const score = 1 / logits.reduce((sum, logit) => sum + Math.exp(logit - maximum), 0);
+      const weights = logits.map((logit) => Math.exp(logit - maximum));
+      const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+      const scores = Object.fromEntries(config.labels.map((label, i) => [label, weights[i] / weightTotal]));
       const label = config.labels[index];
+      const score = scores[label];
       const threshold = config.thresholds[label] ?? null;
-      return {label, score, threshold, trigger: threshold !== null && score >= threshold ? label : null,
+      return {label, score, scores, threshold, trigger: threshold !== null && score >= threshold ? label : null,
               spectrum: spectrum.map((row) => row.map(Math.round))};
     };
   }
@@ -231,6 +239,7 @@
   let current = "baseline";
 
   async function loadModel(run) {
+    if (predictors.has(run)) return predictors.get(run);
     if (!modelFiles.has(run)) throw new Error("这一训练记录没有浏览器模型。");
     if (!predictors.has(run)) {
       const pending = fetch(modelFiles.get(run)).then((response) => {
@@ -245,7 +254,23 @@
     return predictors.get(run);
   }
 
-  globalThis.ts3SelectBrowserModel = async (run) => {
+  let userModel;
+  globalThis.ts3SelectBrowserModel = async (run, blobs) => {
+    if (blobs?.["weights.bin"]) {
+      const tf = await globalThis.ts3BrowserTraining.loadLibrary();
+      const spec = JSON.parse(await blobs["model.json"].text());
+      const template = await (await fetch("./model.json")).json();
+      const restored = await tf.loadLayersModel(tf.io.fromMemory({modelTopology:spec.modelTopology,
+        weightSpecs:spec.weightsManifest[0].weights,weightData:await blobs["weights.bin"].arrayBuffer()}));
+      template.config.thresholds = {go:0.5,yes:0.5};
+      const predict = createPredictor(template,restored);
+      if (userModel) {predictors.delete(userModel.run); userModel.dispose();}
+      restored.run = run;
+      userModel = restored;
+      current = run;
+      predictors.set(run,predict);
+      return;
+    }
     await loadModel(run);
     current = run;
   };

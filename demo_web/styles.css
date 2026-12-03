@@ -334,3 +334,115 @@ td:nth-child(3) { font-variant-numeric: tabular-nums; }
 .metric-grid span, .plot-grid figcaption { color: #465b74; font-size: .9rem; }
 .plot-grid figure { margin: 0; }
 .plot-grid img { width: 100%; height: auto; border: 1px solid #dbe4ee; border-radius: .45rem; }
+
+/* Keep each stage in the same workspace, with the active task in the main panel. */
+main {
+  max-width: 1440px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+main > [data-section], main > nav { grid-column: 2; min-width: 0; }
+.masthead { background: #152640; border-color: #1e3555; color: #f8fbff; }
+.masthead-inner { max-width: 1440px; min-height: 72px; }
+.brand span { color: #bdcce1; }
+.workbench-sidebar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: sticky;
+  top: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 12px 12px;
+}
+.workbench-sidebar h2 { font-size: .96rem; padding: 0 10px; margin: 0 0 13px; color: #18314e; }
+.project-nav { display: grid; grid-template-columns: 1fr; gap: .36rem; margin: 0; border: 0; }
+.project-nav button {
+  text-align: left;
+  display: grid;
+  gap: .18rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  padding: .6rem .65rem;
+}
+.project-nav button small { font-weight: 400; font-size: .75rem; color: #53647c; }
+.project-nav button[aria-current] { border-color: #2854b6; color: #1e4395; background: #eef3fe; }
+.project-nav button:hover { background: #f1f5fb; }
+.process-card { padding: clamp(1rem, 3vw, 2rem); min-width: 0; }
+.process-card h2 { font-size: clamp(1.45rem, 2vw, 2rem); }
+.model-profile { margin: 1rem 0; padding: .9rem 1rem; border-radius: .65rem; background: #f1f5fc; }
+.model-profile summary { color: #1e4395; font-weight: 650; cursor: pointer; }
+.model-profile p { margin: 0; }
+.sample-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .75rem 1rem; margin: .6rem 0; }
+.sample-preview label { display: grid; gap: .2rem; font-size: .9rem; }
+.sample-preview canvas {width:100%;height:48px;background:#eff6ff}.sample-preview section {min-width:0}
+.sample-preview audio { width: 100%; height: 38px; }
+.evaluation-heading { align-items: flex-start; }
+.evaluation-heading label { max-width: 100%; }
+.evaluation-heading select { max-width: 100%; }
+#eval-epoch-table, #eval-plots:not(:empty) { margin-top: 1rem; }
+#eval-summary { overflow-wrap: anywhere; }
+#eval-notice:empty { display: none; }
+#eval-notice { background: #fff5e2; padding: .55rem .75rem; border-radius: 8px; }
+.plot-grid figure { align-self: start; border: 1px solid var(--line); border-radius: 10px; padding: .65rem; }
+.plot-grid canvas { display: block; width: 100%; height: auto; }
+.chart-legend { display: inline-block; font-size: .8rem; color: #2854b6; margin-right: 1rem; }
+.chart-legend.validation { color: #a43c58; }
+.class-scores { display: grid; gap: .3rem; margin: .85rem 0 1.05rem; }
+.class-scores > div { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr) 3.4rem; align-items: center; gap: .55rem; font-size: .82rem; }
+.class-scores meter { width: 100%; }
+.class-scores output { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; gap: 16px; }
+  .workbench-sidebar { position: static; grid-column: 1; grid-row: auto; }
+  main > [data-section], main > nav { grid-column: 1; }
+  .project-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .project-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+#sidebar-runtime {color:#d1dbe9;padding:12px;font-size:.85rem;overflow-wrap:anywhere}
+#architecture-cards {display:grid;gap:12px;border:0;padding:0;margin:16px 0 24px}
+#architecture-cards label {display:block;border:1px solid #cbd5e1;padding:16px;border-radius:9px}
+#architecture-cards label:has(:checked) {border-color:#2563eb;background:#eff6ff}
+#architecture-cards small {display:block;margin:6px 0 0 24px}
+#architecture-summary {max-height:340px;overflow:auto;background:#1e293b;color:#f8fafc;padding:18px}
+
+.workbench-sidebar {background:#1e293b;border-color:#1e293b}
+.workbench-sidebar h2,.workbench-sidebar .project-nav button {color:white}
+.workbench-sidebar .project-nav small {color:#cbd5e1}
+.workbench-sidebar .project-nav button {background:transparent;border-color:transparent}
+.workbench-sidebar .project-nav [aria-current=page] {background:#334155;border-left:3px solid #4380ff}
+
+[data-section=models] article,[data-section=data] article,#split-controls,#aug-options {padding:18px 20px;margin:18px 0;background:#fff;border:1px solid #dce2e9;border-radius:10px}
+[data-section=models] input,#data-directory {width:min(34rem,100%);margin:8px;padding:10px;border:1px solid #cbd5e1;border-radius:6px}
+#library-list p {display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;background:#f6f8fb}
+#architecture-cards output {color:#6045bc;font-weight:600;margin-left:24px}
+#ratios:not([hidden]),#aug-options:not([hidden]) {display:flex;flex-wrap:wrap;gap:14px}
+#split-totals strong {display:block;background:#eff5ff;padding:14px;color:#2453ae}
+#dataset-info {font-variant-numeric:tabular-nums}
+
+.process-card .action-button {background:#2861db;border-color:#2861db}
+#start-training {background:#087f60;border-color:#087f60}
+@media(min-width:901px) {
+  main {max-width:none;grid-template-columns:clamp(210px,16vw,280px) minmax(0,1fr);padding:0 2.6vw 28px 0;gap:26px}
+  .workbench-sidebar {top:0;min-height:100vh;border-radius:0;padding:28px 12px}
+  main > [data-section] {margin-top:24px}
+}
+
+main > :is([data-section=data],[data-section=models]).process-card {background:transparent;border:0;box-shadow:none;padding:0}
+#dataset-info div {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dataset-info strong,#split-totals strong {padding:15px;text-align:center;background:#f5f8ff;color:#2453ae;border-radius:6px}
+#dataset-info span {display:inline-block;padding:4px 9px;margin:10px 6px 0 0;border-radius:12px;background:#eaf0ff;color:#2c4c9f}
+#split-controls input[type=number] {width:6rem}
+#split-totals {margin:14px 0}
+#ratios label {display:grid;min-width:0;flex:1}
+#ratios input {max-width:100%}
+#architecture-cards label {max-width:420px}
+[data-section=models] article button,#apply-aug,#load-dataset {min-height:38px}
+@media(max-width:580px){#data-directory {margin:8px 0}#dataset-info div {grid-template-columns:1fr}}

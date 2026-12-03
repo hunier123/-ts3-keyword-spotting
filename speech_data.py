@@ -47,10 +47,19 @@ def download_archive(data_dir):
     return destination
 
 
-def scan_archive(archive_path):
+def background_sources(ratios):
+    if not ratios:
+        return NOISE_FILES
+    names = sorted(name for group in NOISE_FILES.values() for name in group)
+    a = max(1, min(4, round(len(names) * ratios[0] / 100)))
+    b = max(a + 1, min(5, round(len(names) * sum(ratios[:2]) / 100)))
+    return dict(zip(SPLITS, (names[:a], names[a:b], names[b:])))
+
+
+def scan_archive(archive_path, ratios=None):
     speech_paths = []
     official_splits = {}
-    noise_splits = {name: split for split, names in NOISE_FILES.items() for name in names}
+    noise_splits = {name: split for split, names in background_sources(ratios).items() for name in names}
     background = {split: [] for split in SPLITS}
     found_noise = set()
 
@@ -95,6 +104,9 @@ def scan_archive(archive_path):
         split = "validation" if name in validation else "test" if name in test else "train"
         word, filename = name.split("/")
         speaker = filename.split("_nohash_")[0]
+        if ratios:
+            bucket = int.from_bytes(hashlib.sha256(speaker.encode()).digest()[:8], "big") % 10000
+            split = "train" if bucket < ratios[0]*100 else "validation" if bucket < sum(ratios[:2])*100 else "test"
         if speaker_splits.setdefault(speaker, split) != split:
             raise ValueError(f"Speaker crosses partitions: {speaker}")
         label = LABELS.index(word) if word in ("go", "yes") else LABELS.index("unknown")
@@ -103,9 +115,9 @@ def scan_archive(archive_path):
     return positions, labels, background
 
 
-def write_cache(archive_path, staging):
+def write_cache(archive_path, staging, ratios=None):
     print("Reading the official split lists and background recordings...", flush=True)
-    positions, labels, background = scan_archive(archive_path)
+    positions, labels, background = scan_archive(archive_path, ratios)
     manifest = {}
     arrays = {}
     for split in SPLITS:
@@ -144,16 +156,18 @@ def write_cache(archive_path, staging):
     (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
-def prepare_cache(data_dir):
+def prepare_cache(data_dir, ratios=None):
     archive_path = download_archive(data_dir)
     stat = archive_path.stat()
     key = json.dumps([1, stat.st_size, stat.st_mtime_ns, PREPROCESSING, NOISE_FILES], sort_keys=True)
+    if ratios:
+        key += json.dumps(ratios)
     cache = data_dir / f"features-{hashlib.sha256(key.encode()).hexdigest()[:12]}"
     if not (cache / "manifest.json").is_file():
         with tempfile.TemporaryDirectory(dir=data_dir) as temporary:
             staging = cache.parent / os.path.basename(temporary) / "features"
             staging.mkdir()
-            write_cache(archive_path, staging)
+            write_cache(archive_path, staging, ratios)
             try:
                 staging.rename(cache)
             except OSError:
@@ -162,9 +176,9 @@ def prepare_cache(data_dir):
     return cache
 
 
-def verify_cache(data_dir, cache):
+def verify_cache(data_dir, cache, ratios=None):
     print("Verifying official split lists, speaker isolation and background recordings...", flush=True)
-    _, speech_labels, background = scan_archive(data_dir / ARCHIVE_NAME)
+    _, speech_labels, background = scan_archive(data_dir / ARCHIVE_NAME, ratios)
     manifest = json.loads((cache / "manifest.json").read_text(encoding="utf-8"))
     counts = {}
     for split in SPLITS:

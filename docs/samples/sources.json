@@ -6,6 +6,10 @@
     "go.wav": "go/e49428d9_nohash_3.wav",
     "yes.wav": "yes/e49428d9_nohash_3.wav",
     "other.wav": "no/03401e93_nohash_3.wav",
-    "ambient.wav": "_silence_/4664.wav"
+    "ambient.wav": "_silence_/4664.wav",
+    "yes-2.wav": "yes/af7a8296_nohash_3.wav",
+    "other-2.wav": "no/e49428d9_nohash_3.wav",
+    "ambient-2.wav": "_silence_/1127.wav",
+    "go-2.wav": "go/0cb74144_nohash_2.wav"
   }
 }

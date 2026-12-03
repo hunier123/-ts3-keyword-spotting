@@ -12,8 +12,8 @@ import torch
 from torch import nn
 
 from audio_features import FEATURE_SHAPE, PREPROCESSING, model_input
-from keyword_model import ARCHITECTURE, KeywordCNN, load_cpu_model
-from speech_data import DATASET_URL, LABELS, NOISE_FILES, prepare_cache, verify_cache
+from keyword_model import ARCHITECTURE, SEPARABLE, create_model, load_cpu_model
+from speech_data import DATASET_URL, LABELS, background_sources, prepare_cache, verify_cache
 
 TARGETS = ("go", "yes")
 SEED = 42
@@ -82,30 +82,70 @@ def macro_recall(matrix):
     return float(np.mean(np.diag(matrix) / matrix.sum(axis=1)))
 
 
-def mask_training_batch(inputs, rng):
+def mask_training_batch(inputs, rng, strength=0.5):
     # Each batch uses one random mask per axis. Zero is the normalized floor.
     for axis, maximum in ((2, 6), (3, 10)):
-        width = int(rng.integers(maximum + 1))
+        width = int(rng.integers(round(2 * maximum * strength) + 1))
         start = int(rng.integers(inputs.shape[axis] - width + 1))
         inputs.narrow(axis, start, width).zero_()
 
 
 def fit(model, train, validation, criterion, epochs, batch_size, device, learning_rate=0.002,
-        augment=False):
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+        augment=False, *, output=None, options=None):
+    checkpoint = output / "checkpoint.pt" if output else None
+    optimizer_class = getattr(torch.optim, options.optimizer if options else "AdamW")
+    optimizer = optimizer_class(model.parameters(), lr=learning_rate,
+                                weight_decay=options.weight_decay if options else 0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
     rng = np.random.default_rng(SEED)
+    if options and options.scheduler == "step":
+        scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=2, gamma=0.5)
     mask_rng = np.random.default_rng(SEED + 1)
     best_score = (-1.0, -np.inf)
     history = []
-    for epoch in range(1, epochs + 1):
+    if options and options.resume:
+        saved = torch.load(checkpoint, map_location=device, weights_only=True)
+        expected = checkpoint_settings(options)
+        if "cache_id" not in saved["settings"]:
+            expected.pop("cache_id")
+        if saved["settings"] != expected:
+            raise ValueError("检查点的模型、数据或训练参数与当前设置不一致")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        scheduler.load_state_dict(saved["scheduler"])
+        history = saved["history"]
+        for row in history:
+            print(f"Epoch {row['epoch']}/{epochs} | train loss {row['train_loss']:.4f} | "
+                  f"validation loss {row['validation_loss']:.4f} | accuracy {row['validation_accuracy']:.2%} | 检查点", flush=True)
+        best_weights, best_epoch, best_score = saved["best_weights"], saved["best_epoch"], saved["best_score"]
+        rng.bit_generator.state = saved["rng"]
+        mask_rng.bit_generator.state = saved["mask_rng"]
+    noise_indices = np.flatnonzero(train[1] == LABELS.index("silence")) if options and options.noise else []
+    for epoch in range(len(history) + 1, epochs + 1):
         started = time.perf_counter()
         model.train()
+        initial_kernel = next(model.parameters()).detach().clone()
         loss_sum = torch.zeros((), device=device)
         weight_sum = torch.zeros((), device=device)
         for inputs, targets in batches(train, rng.permutation(len(train[1])), batch_size, device):
-            if augment:
-                mask_training_batch(inputs, mask_rng)
+            if options and options.strength:
+                strength = options.strength
+                if options.shift:
+                    frames = int(mask_rng.integers(-round(12*strength),round(12*strength)+1))
+                    inputs = torch.roll(inputs, frames, dims=3)
+                    if frames:
+                        inputs[:,:,:,slice(0,frames) if frames > 0 else slice(frames,None)] = 0
+                if options.gain:
+                    inputs = (inputs + float(mask_rng.uniform(-0.12,0.12))*strength).clamp(0,1)
+                if len(noise_indices):
+                    # Add noise in power space before normalizing the log-mel input.
+                    from audio_features import INPUT_DB_RANGE
+                    low, high = INPUT_DB_RANGE
+                    noise = torch.from_numpy(train[0][mask_rng.choice(noise_indices,len(inputs))]).to(device)[:,None]
+                    power = 10**((inputs*(high-low)+low)/10) + strength*0.1*10**(noise/10)
+                    inputs = ((10*power.log10()-low)/(high-low)).clamp(0,1)
+            if augment and (not options or options.strength > 0):
+                mask_training_batch(inputs, mask_rng, options.strength if options else 0.5)
             optimizer.zero_grad(set_to_none=True)
             weights = criterion.weight[targets].sum()
             batch_loss = criterion(model(inputs), targets)
@@ -119,6 +159,7 @@ def fit(model, train, validation, criterion, epochs, batch_size, device, learnin
         score = macro_recall(matrix)
         row = {
             "epoch": epoch,
+            "weight_max_delta":float((next(model.parameters()).detach()-initial_kernel).abs().max()),
             "train_loss": float(loss_sum / weight_sum),
             "validation_loss": validation_loss,
             "validation_macro_recall": score,
@@ -129,6 +170,25 @@ def fit(model, train, validation, criterion, epochs, batch_size, device, learnin
             best_score = (score, -validation_loss)
             best_epoch = epoch
             best_weights = {key: tensor.detach().cpu().clone() for key, tensor in model.state_dict().items()}
+        if checkpoint and options.mode == "full":
+            stop = (output / "stop.request").exists() and epoch < epochs
+            if epoch % options.checkpoint_interval == 0 or stop:
+                state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                         "scheduler": scheduler.state_dict(), "history": history, "epoch": epoch,
+                         "settings": checkpoint_settings(options), "best_weights": best_weights,
+                         "best_epoch": best_epoch, "best_score": best_score,
+                         "rng": rng.bit_generator.state, "mask_rng": mask_rng.bit_generator.state}
+                temp = checkpoint.with_suffix(".tmp")
+                torch.save(state, temp)
+                temp.replace(checkpoint)
+                meta = output / "checkpoint.json"
+                temp = meta.with_suffix(".tmp")
+                write_json(temp, {"epoch": epoch, "epochs": epochs,
+                                 "best_accuracy": max(row["validation_accuracy"] for row in history)})
+                temp.replace(meta)
+            if stop:
+                print(f"已保存第 {epoch} 轮，可从第 {epoch+1} 轮续训。", flush=True)
+                raise SystemExit(75)
         elapsed = time.perf_counter() - started
         print(f"Epoch {epoch}/{epochs} | train loss {row['train_loss']:.4f} | "
               f"validation loss {validation_loss:.4f} | accuracy {row['validation_accuracy']:.2%} | "
@@ -207,6 +267,12 @@ def save_plots(output, history, matrix):
     plt.close(fig)
 
 
+def checkpoint_settings(args):
+    return {key: str(getattr(args, key)) for key in (
+        "architecture", "mode", "data_dir", "batch_size", "epochs", "learning_rate", "optimizer",
+        "weight_decay", "scheduler", "augment", "cache_id", "ratios", "shift", "gain", "noise", "strength")}
+
+
 def run(args):
     torch.manual_seed(SEED)
     torch.set_num_threads(args.cpu_threads)
@@ -220,11 +286,13 @@ def run(args):
     if device.type == "cuda":
         print(f"GPU: {torch.cuda.get_device_name(device)} | PyTorch {torch.__version__}", flush=True)
     smoke = args.mode == "smoke"
+    args.cache_id = "published-smoke"
     if args.smoke_features is not None:
         print("Using the published Speech Commands v0.02 quick-training features.", flush=True)
         train, validation = load_smoke_features(args.smoke_features)
     else:
-        cache = prepare_cache(args.data_dir)
+        cache = prepare_cache(args.data_dir, args.ratios)
+        args.cache_id = cache.name
         train = load_split(cache, "train", smoke_limit=32 if smoke else None)
         validation = load_split(cache, "validation", smoke_limit=16 if smoke else None)
     counts = np.bincount(train[1], minlength=len(LABELS))
@@ -232,10 +300,12 @@ def run(args):
 
     weights = torch.tensor(np.sqrt(counts.sum() / counts), dtype=torch.float32, device=device)
     criterion = nn.CrossEntropyLoss(weight=weights, reduction="sum")
-    model = KeywordCNN(len(LABELS)).to(device)
+    model = create_model(args.architecture, len(LABELS)).to(device)
     epochs = 1 if smoke else args.epochs
+    output = args.output_dir / args.mode
+    output.mkdir(parents=True, exist_ok=True)
     best_weights, best_epoch, history = fit(
-        model, train, validation, criterion, epochs, args.batch_size, device, args.learning_rate, args.augment,
+        model, train, validation, criterion, epochs, args.batch_size, device, args.learning_rate, args.augment, output=output, options=args,
     )
     validation_predictions, _ = evaluate(model, validation, criterion, args.batch_size, device)
     thresholds = choose_thresholds(validation[1], validation_predictions)
@@ -246,7 +316,7 @@ def run(args):
     config_path = output / "model_config.json"
     torch.save(best_weights, weights_path)
     write_json(config_path, {
-        "architecture": ARCHITECTURE,
+        "architecture": args.architecture,
         "labels": LABELS,
         "preprocessing": PREPROCESSING,
         "thresholds": thresholds,
@@ -254,14 +324,18 @@ def run(args):
     })
     write_json(output / "training_history.json", {
         "best_epoch": best_epoch, "epochs": history,
-        "settings": {"device": str(device), "batch_size": args.batch_size,
+        "settings": {**checkpoint_settings(args), "architecture": args.architecture, "device": str(device), "batch_size": args.batch_size,
                      "learning_rate": args.learning_rate, "augmentation": args.augment},
     })
 
     cpu_model, _ = load_cpu_model(weights_path, config_path)
     probe = torch.from_numpy(model_input(validation[0][:8]))[:, None]
     with torch.inference_mode():
-        torch.testing.assert_close(cpu_model(probe), model(probe.to(device)).cpu(), atol=1e-4, rtol=1e-4)
+        gpu_labels = model(probe.to(device)).argmax(1).cpu()
+        original_cpu = model.cpu().eval()(probe)
+        restored_cpu = cpu_model(probe)
+        torch.testing.assert_close(restored_cpu, original_cpu, atol=1e-6, rtol=1e-6)
+        torch.testing.assert_close(restored_cpu.argmax(1), gpu_labels)
     print("Exported weights reloaded on CPU and logits match on validation clips.", flush=True)
     write_json(output / "cpu_verification.json", {"passed": True, "validation_clips": len(probe)})
     if smoke:
@@ -278,7 +352,7 @@ def run(args):
         "training_device": str(device),
         "seed": SEED,
         "dataset_counts": json.loads((cache / "manifest.json").read_text(encoding="utf-8")),
-        "background_sources": NOISE_FILES,
+        "background_sources": background_sources(args.ratios), "ratios": args.ratios,
         "best_epoch": best_epoch,
         "thresholds": thresholds,
         "test_accuracy_top1": float(np.trace(matrix) / matrix.sum()),
@@ -294,6 +368,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("smoke", "full"), default="smoke")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--ratios", nargs=3, type=int)
+    parser.add_argument("--shift", action="store_true")
+    parser.add_argument("--gain", action="store_true")
+    parser.add_argument("--noise", action="store_true")
+    parser.add_argument("--strength", type=float, default=0.5)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--optimizer", choices=("AdamW", "Adam", "SGD"), default="AdamW")
+    parser.add_argument("--scheduler", choices=("cosine", "step"), default="cosine")
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--checkpoint-interval", type=int, default=1)
+    parser.add_argument("--architecture", choices=(ARCHITECTURE, SEPARABLE), default=ARCHITECTURE)
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--learning-rate", type=float, default=0.002)
@@ -304,6 +389,8 @@ def main():
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/training"))
     args = parser.parse_args()
+    if args.ratios and (sum(args.ratios) != 100 or min(args.ratios) < 1):
+        parser.error("三组比例必须均为正整数且总和为 100")
     if min(args.epochs, args.batch_size, args.cpu_threads) < 1:
         parser.error("Epochs, batch size, and CPU thread count must be positive")
     if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
@@ -311,13 +398,13 @@ def main():
     if args.smoke_features is not None and (args.mode != "smoke" or args.prepare_only):
         parser.error("--smoke-features is only available for smoke training")
     if args.prepare_only:
-        cache = prepare_cache(args.data_dir)
-        counts = verify_cache(args.data_dir, cache)
+        cache = prepare_cache(args.data_dir, args.ratios)
+        counts = verify_cache(args.data_dir, cache, args.ratios)
         output = args.output_dir / "prepare"
         output.mkdir(parents=True, exist_ok=True)
         write_json(output / "dataset_verification.json", {
-            "dataset_counts": counts,
-            "background_sources": NOISE_FILES,
+            "dataset_counts": counts, "data_dir":str(args.data_dir),
+            "background_sources": background_sources(args.ratios), "ratios": args.ratios,
         })
         print("Official splits, speakers, background recordings and feature cache verified.", flush=True)
         print(json.dumps(counts, indent=2), flush=True)

@@ -59,7 +59,7 @@ def export_html():
                         '  <script src="./browser_training.js" defer></script>\n'
                         '  <script src="./evaluation_import.js" defer></script>\n'
                         '  <script src="./app.js" defer></script>')
-    page = page.replace('<body>', '<body data-runtime="pages">').replace('本地 CPU</span>', '在线演示</span>')
+    page = page.replace('<body>', '<body data-runtime="pages">').replace('本机 PyTorch</span>', '浏览器本机计算</span>')
     page = page.replace('CPU 推理 · 初始完整训练', '浏览器推理 · 初始完整训练')
     navigation = f"""    <nav class="workbench-actions" aria-label="课程材料">
       <a href="{REPOSITORY}">项目与复现说明</a>
@@ -107,7 +107,7 @@ def main():
     np.concatenate(ordered_features).astype("<f4").tofile(DESTINATION / "quick-training.f32")
     samples = DESTINATION / "samples"
     samples.mkdir(exist_ok=True)
-    for name in ("go.wav", "yes.wav", "other.wav", "ambient.wav", "sources.json"):
+    for name in ("go.wav", "yes.wav", "other.wav", "ambient.wav", "go-2.wav", "yes-2.wav", "other-2.wav", "ambient-2.wav", "sources.json"):
         shutil.copyfile(PROJECT / "demo_samples" / name, samples / name)
 
 

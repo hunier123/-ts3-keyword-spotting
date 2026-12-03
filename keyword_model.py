@@ -32,11 +32,29 @@ class KeywordCNN(nn.Module):
         return self.layers(inputs)
 
 
+SEPARABLE = "keyword_ds_cnn_v1"
+
+
+def create_model(architecture, num_classes):
+    model = KeywordCNN(num_classes)
+    if architecture == SEPARABLE:
+        for index in (3, 6):
+            conv = model.layers[index]
+            model.layers[index] = nn.Sequential(
+                nn.Conv2d(conv.in_channels, conv.in_channels, 3, stride=2, padding=1,
+                          groups=conv.in_channels, bias=False),
+                nn.Conv2d(conv.in_channels, conv.out_channels, 1, bias=False),
+            )
+    elif architecture != ARCHITECTURE:
+        raise ValueError(f"Unsupported architecture: {architecture}")
+    return model
+
+
 def load_cpu_model(weights_path, config_path):
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    if config["architecture"] != ARCHITECTURE or config["preprocessing"] != PREPROCESSING:
+    if config["preprocessing"] != PREPROCESSING:
         raise ValueError("The model config is incompatible with this inference code")
-    model = KeywordCNN(len(config["labels"]))
+    model = create_model(config["architecture"], len(config["labels"]))
     model.load_state_dict(torch.load(weights_path, map_location="cpu", weights_only=True))
     return model.eval(), config
 
@@ -52,5 +70,6 @@ def predict_wav(wav_path, model, config):
     return {
         "label": label,
         "score": score,
+        "scores": dict(zip(config["labels"], probabilities.tolist())),
         "trigger": label if threshold is not None and score >= threshold else None,
     }

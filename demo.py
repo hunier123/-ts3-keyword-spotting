@@ -35,6 +35,10 @@ STATIC_FILES = {
 }
 
 
+for sample in ("go", "yes", "other", "ambient"):
+    STATIC_FILES[f"/samples/{sample}-2.wav"] = (f"demo_samples/{sample}-2.wav", "audio/wav")
+
+
 def analyze_wav(audio, model, config):
     if audio[:4] not in (b"RIFF", b"RIFX", b"RF64") or audio[8:12] != b"WAVE":
         raise ValueError("请上传 WAV 音频。")
@@ -91,6 +95,13 @@ class DemoHandler(BaseHTTPRequestHandler):
             if artifact:
                 self.send_body(HTTPStatus.OK, ARTIFACTS[artifact.name], artifact.read_bytes())
                 return
+        if len(segments) == 4 and segments[1] == "models" and segments[3] in ("best_model.pt","model.onnx","model_config.json"):
+            from demo_workbench import RUN_ID
+            if RUN_ID.fullmatch(segments[2]):
+                file = self.workbench.job_root / "models" / segments[2] / segments[3]
+                if file.is_file():
+                    self.send_body(HTTPStatus.OK,"application/octet-stream",file.read_bytes())
+                    return
         entry = STATIC_FILES.get(path)
         if entry is None:
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "页面不存在。"})
@@ -99,7 +110,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.send_body(HTTPStatus.OK, media_type, (PROJECT / filename).read_bytes())
 
     def do_POST(self):
-        if self.path in ("/api/jobs", "/api/model"):
+        if self.path in ("/api/jobs", "/api/model", "/api/library"):
             self.handle_workbench_action()
             return
         if self.path not in ("/api/predict", "/api/live"):
@@ -139,7 +150,9 @@ class DemoHandler(BaseHTTPRequestHandler):
             settings = json.loads(self.rfile.read(size))
             if not isinstance(settings, dict):
                 raise ValueError("请求参数必须为 JSON 对象。")
-            if self.path == "/api/model":
+            if self.path == "/api/library":
+                self.send_json(HTTPStatus.OK, self.workbench.library_action(settings))
+            elif self.path == "/api/model":
                 self.workbench.activate(settings.get("run"))
                 self.send_json(HTTPStatus.OK, {"run": settings["run"]})
             else:

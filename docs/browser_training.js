@@ -108,7 +108,7 @@
       throw new Error("请输入 1–100 轮。");
     }
     report("正在加载训练组件与真实小样本…");
-    const resource = fetch("./quick-training.f32").then((response) => {
+    const resource = fetch("./quick-training.f32").catch(() => { throw new Error("无法读取训练样本，请重试。"); }).then((response) => {
       if (!response.ok) throw new Error("无法读取训练样本，请重试。");
       return response.arrayBuffer();
     });
@@ -136,6 +136,7 @@
       const batchSize = Math.min(settings.batch_size, trainCount);
       // One model and optimizer retain their state between epochs.
       for (let epoch = 1; epoch <= settings.epochs; epoch++) {
+        const before = Float32Array.from(await weights[0].data());
         // This sample pack is class-balanced, so the reference class weights are all equal.
         const indices = shuffledIndices(trainCount, 41 + epoch);
         let loss = 0;
@@ -183,8 +184,12 @@
         if (!Number.isFinite(loss) || !Number.isFinite(validationLoss)) {
           throw new Error(`第 ${epoch} 轮损失无效，请降低学习率后重试。`);
         }
+        const after = await weights[0].data();
+        const weightDelta = Math.max(...after.map((v,i)=>Math.abs(v-before[i])));
         report(`Epoch ${epoch}/${settings.epochs} | train loss ${(loss / trainCount).toFixed(4)} | validation loss ${(validationLoss / validationCount).toFixed(4)} | accuracy ${score} | macro recall ${score} | ${((performance.now() - start) / 1000).toFixed(1)}s`,
-          {value: epoch, message: `已完成 ${epoch}/${settings.epochs} 轮`});
+          {value: epoch, message: `已完成 ${epoch}/${settings.epochs} 轮`,
+           metrics: {epoch, weight_max_delta:weightDelta, train_loss: loss / trainCount, validation_loss: validationLoss / validationCount,
+                     validation_accuracy: correct / validationCount, validation_macro_recall: correct / validationCount}});
       }
       return model;
     } catch (error) {
@@ -195,5 +200,13 @@
     }
   }
 
-  globalThis.ts3BrowserTraining = {train, getGpuRenderer};
+  globalThis.ts3BrowserTraining = {train, getGpuRenderer, loadLibrary, async describe() {
+    const tf = await loadLibrary();
+    const model = makeModel(tf);
+    try {
+      const lines = [];
+      model.summary(undefined, undefined, line => lines.push(line));
+      return {parameters:model.countParams(),summary:lines.join("\n")};
+    } finally {model.dispose();}
+  }};
 })();

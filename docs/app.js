@@ -139,9 +139,19 @@ function renderSpectrum(spectrum = null) {
 
 function clearAnalysis() {
   for (const field of ["prediction", "confidence", "effect"]) get(field).textContent = "—";
+  showScores();
   renderSpectrum();
 }
 
+function showScores(scores) {
+  const panel = get("class-scores");
+  panel.hidden = !scores;
+  for (const row of panel.querySelectorAll("[data-score]")) {
+    const score = scores?.[row.dataset.score] ?? 0;
+    row.querySelector("meter").value = score;
+    row.querySelector("output").textContent = (score * 100).toFixed(1) + "%";
+  }
+}
 function selectAudio(blob, filename, sample = null) {
   selected = {blob, filename, sample};
   if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -202,6 +212,7 @@ function applyPrediction(result, filename, session = null) {
 
   get("prediction").textContent = label;
   get("confidence").textContent = score;
+  showScores(result.scores);
   if (recordAction || get("effect").textContent === "—") get("effect").textContent = action;
   renderSpectrum(result.spectrum);
   if (recordAction) {
