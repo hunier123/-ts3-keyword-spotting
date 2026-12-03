@@ -18,6 +18,7 @@
           <span>TS-3 课程演示</span>
         </div>
       </div>
+      <a class="action-button training-shortcut" href="#training" data-open-section="training" hidden>本机完整训练</a>
       <span class="runtime"><i></i>本机 PyTorch</span>
     </div>
   </header>
@@ -114,13 +115,29 @@
       <button class="action-button" data-open-section="training">配置训练参数</button>
     </section>
     <section class="card process-card" data-section="training" hidden>
-      <h2>模型训练</h2>
+      <div id="online-training-links" class="local-training-hero" hidden>
+        <h2>本机完整训练</h2>
+        <p>在自己的电脑上用 PyTorch 训练 Speech Commands 完整数据集，可设置轮数和批大小，训练结束后查看独立测试结果。</p>
+        <div class="workbench-actions">
+          <a class="action-button setup-download" href="./ts3-windows-training.zip" download>下载 Windows 一键配置包</a>
+          <a id="open-local-training" class="action-button local-launch" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener">打开本机完整训练</a>
+        </div>
+        <ol>
+          <li>首次使用时，解压配置包，双击 <code>setup_training.cmd</code>。脚本会安装缺失的 Python 和依赖，并打开本机训练页。</li>
+          <li>以后可双击包内的 <code>start_demo.cmd</code>，或再运行一次配置脚本。保持启动窗口打开。</li>
+          <li>在本机页面选择 CPU 或可用的 NVIDIA CUDA。首次准备数据会下载约 2.4 GB 的音频并生成特征。配置包适用于 64 位 Windows。</li>
+        </ol>
+        <p id="local-training-status" role="status"></p>
+        <a href="https://github.com/hunier123/-ts3-keyword-spotting#本地-cpu-演示">查看手动安装说明</a>
+      </div>
+      <div id="native-training-controls">
+      <h2>本机完整训练</h2>
       <details class="model-profile" open>
         <summary>任务与训练说明</summary>
         <ol class="pipeline" aria-label="卷积网络结构">
           <li>64 × 101 对数梅尔频谱</li><li>所选卷积网络</li><li>平均池化与全连接</li><li>go / yes / unknown / silence</li>
         </ol>
-        <p>浏览器小样本使用 Adam 与权重衰减，导出最后一轮。PyTorch 完整训练使用 AdamW 与加权交叉熵，按验证集宏平均召回率选权重。</p>
+        <p>PyTorch 完整训练使用 AdamW 与加权交叉熵，按验证集宏平均召回率选权重。</p>
       </details>
       <form id="train-form">
         <div class="training-fields">
@@ -144,18 +161,10 @@
       <p id="training-device-info">正在检查本机训练设备…</p>
       <p id="actual-training-device" hidden></p>
       <p id="training-help">训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
-      <div id="online-training-links" hidden>
-        <div class="workbench-actions">
-          <a href="http://127.0.0.1:8765/?mode=full#training">打开本机完整训练</a>
-          <a href="https://github.com/hunier123/-ts3-keyword-spotting#本地-cpu-演示">本机安装和启动说明</a>
-          <a href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_full_training.ipynb">在 Colab 打开完整训练（默认 8 轮）</a>
-        </div>
-        <p>在 Windows 启动 <code>start_demo.cmd</code> 后，打开本机完整训练，使用 PyTorch 在本机 CPU 或 NVIDIA CUDA 上运行。</p>
-      </div>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
       <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>
-      <button id="export-browser-model" type="button" class="action-button" hidden>下载本次模型</button>
+      </div>
     </section>
     <section class="card process-card" data-section="evaluation" hidden>
       <div class="evaluation-heading">

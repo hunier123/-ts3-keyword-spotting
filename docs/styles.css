@@ -446,3 +446,13 @@ main > :is([data-section=data],[data-section=models]).process-card {background:t
 #architecture-cards label {max-width:420px}
 [data-section=models] article button,#apply-aug,#load-dataset {min-height:38px}
 @media(max-width:580px){#data-directory {margin:8px 0}#dataset-info div {grid-template-columns:1fr}}
+
+.training-shortcut {background:#2861db;border-color:#2861db;text-decoration:none}
+.local-training-hero {border:1px solid #bed0f0;background:#f4f8ff;border-radius:12px;padding:clamp(16px,4vw,44px)}
+.local-training-hero p {max-width:65ch}
+.local-training-hero li {margin:.5em 0}
+.local-training-hero .workbench-actions {gap:12px;margin:24px 0}
+.local-training-hero .action-button {color:#fff;text-decoration:none;display:inline-block}
+.local-training-hero .local-launch {background:white;color:#1d4ed8}
+.local-training-hero #local-training-status:empty {display:none}
+body[data-runtime=pages] [data-section-button=training] {box-shadow:inset 0 0 0 1px #658ee8;background:#233b61}

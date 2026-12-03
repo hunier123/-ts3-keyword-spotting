@@ -1,9 +1,12 @@
 """Serve the TS-3 CPU demo on the loopback interface."""
 
 import argparse
+import errno
 import io
 import json
 import struct
+import threading
+import webbrowser
 from functools import partial
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -175,12 +178,25 @@ class DemoHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     model, config = load_cpu_model(MODEL_FILES / "best_model.pt", MODEL_FILES / "model_config.json")
     handler = partial(DemoHandler, workbench=Workbench(PROJECT, MODEL_FILES, (model, config)))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+    except OSError as error:
+        occupied = error.errno in (errno.EADDRINUSE, 10048)
+        if not args.open_browser or not occupied:
+            raise
+        print(f"Port {args.port} is in use. Opening another local port.", flush=True)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    with server:
         print(f"TS-3 demo: http://127.0.0.1:{server.server_port}/", flush=True)
+        if args.open_browser:
+            threading.Thread(target=webbrowser.open,
+                             args=(f"http://127.0.0.1:{server.server_port}/?mode=full#training",),
+                             daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

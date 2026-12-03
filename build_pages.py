@@ -4,13 +4,12 @@ import json
 import shutil
 from hashlib import sha256
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-import numpy as np
 from torch.nn.utils import fuse_conv_bn_eval
 
-from audio_features import MEL_FILTERS, model_input
+from audio_features import MEL_FILTERS
 from keyword_model import load_cpu_model
-from train_ts3 import load_smoke_features
 
 PROJECT = Path(__file__).resolve().parent
 TRAINING = PROJECT / "outputs" / "training"
@@ -56,11 +55,11 @@ def export_html():
     page = page.replace('src="/workbench.js"', 'src="./workbench.js"')
     page = page.replace('  <script src="/app.js" defer></script>',
                         '  <script src="./browser_model.js" defer></script>\n'
-                        '  <script src="./browser_training.js" defer></script>\n'
                         '  <script src="./evaluation_import.js" defer></script>\n'
                         '  <script src="./app.js" defer></script>')
-    page = page.replace('<body>', '<body data-runtime="pages">').replace('本机 PyTorch</span>', '浏览器本机计算</span>')
+    page = page.replace('<body>', '<body data-runtime="pages">').replace('本机 PyTorch</span>', '在线推理</span>')
     page = page.replace('CPU 推理 · 初始完整训练', '浏览器推理 · 初始完整训练')
+    page = page.replace('id="native-training-controls"', 'id="native-training-controls" hidden')
     navigation = f"""    <nav class="workbench-actions" aria-label="课程材料">
       <a href="{REPOSITORY}">项目与复现说明</a>
       <a href="{REPOSITORY}/tree/main/outputs/training/full">训练图表与测试结果</a>
@@ -92,19 +91,38 @@ def write_json(path, value):
     path.write_text(json.dumps(value, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
+def export_windows_bundle():
+    files = [
+        "setup_training.cmd", "start_demo.cmd", "requirements.txt", "demo.py",
+        "demo_workbench.py", "speech_data.py", "train_ts3.py", "keyword_model.py",
+        "audio_features.py",
+    ]
+    files += ["demo_web/" + name for name in (
+        "index.html", "app.js", "mic-processor.js", "styles.css", "workbench.js",
+    )]
+    files += sorted(p.relative_to(PROJECT).as_posix() for p in (PROJECT / "demo_samples").glob("*.wav"))
+    files += ["demo_samples/sources.json", "demo_samples/quick_training_features.npz"]
+    files += sorted(p.relative_to(PROJECT).as_posix() for p in (TRAINING / "full").iterdir() if p.is_file())
+    with ZipFile(DESTINATION / "ts3-windows-training.zip", "w", ZIP_DEFLATED) as bundle:
+        for name in files:
+            source = PROJECT / name
+            member = ZipInfo("TS3-Training/" + name)
+            bundle.writestr(member, source.read_bytes(), compress_type=ZIP_DEFLATED)
+
+
 def main():
     DESTINATION.mkdir(exist_ok=True)
     (DESTINATION / ".nojekyll").touch()
     (DESTINATION / "index.html").write_text(export_html(), encoding="utf-8")
     export_training_results()
     shutil.copyfile(PROJECT / "ts3_training.ipynb", DESTINATION / "training.ipynb")
-    for name in ("app.js", "browser_model.js", "browser_training.js", "evaluation_import.js",
+    for name in ("app.js", "browser_model.js", "evaluation_import.js",
                  "mic-processor.js", "styles.css", "workbench.js"):
         shutil.copyfile(WEB / name, DESTINATION / name)
     shutil.copytree(WEB / "vendor", DESTINATION / "vendor", dirs_exist_ok=True)
-    subset = load_smoke_features(PROJECT / "demo_samples" / "quick_training_features.npz")
-    ordered_features = [model_input(features[np.argsort(labels, kind="stable")]) for features, labels in subset]
-    np.concatenate(ordered_features).astype("<f4").tofile(DESTINATION / "quick-training.f32")
+    export_windows_bundle()
+    for obsolete in ("quick-training.f32", "browser_training.js"):
+        (DESTINATION / obsolete).unlink(missing_ok=True)
     samples = DESTINATION / "samples"
     samples.mkdir(exist_ok=True)
     for name in ("go.wav", "yes.wav", "other.wav", "ambient.wav", "go-2.wav", "yes-2.wav", "other-2.wav", "ambient-2.wav", "sources.json"):

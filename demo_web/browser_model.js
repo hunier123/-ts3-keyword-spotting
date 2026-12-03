@@ -254,10 +254,29 @@
     return predictors.get(run);
   }
 
+  let library;
+
+  function loadLibrary() {
+    library ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "./vendor/tf.min.js";
+      script.onload = () => resolve(globalThis.tf);
+      script.onerror = () => {
+        script.remove();
+        reject(new Error("浏览器训练组件加载失败，请刷新后重试。"));
+      };
+      document.head.append(script);
+    }).catch((error) => {
+      library = null;
+      throw error;
+    });
+    return library;
+  }
+
   let userModel;
   globalThis.ts3SelectBrowserModel = async (run, blobs) => {
     if (blobs?.["weights.bin"]) {
-      const tf = await globalThis.ts3BrowserTraining.loadLibrary();
+      const tf = await loadLibrary();
       const spec = JSON.parse(await blobs["model.json"].text());
       const template = await (await fetch("./model.json")).json();
       const restored = await tf.loadLayersModel(tf.io.fromMemory({modelTopology:spec.modelTopology,
