@@ -10,9 +10,11 @@ import threading
 import webbrowser
 from functools import partial
 from http import HTTPStatus
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import numpy as np
 import torch
@@ -23,6 +25,7 @@ from demo_workbench import ARTIFACTS, JobBusy, Workbench
 from keyword_model import load_cpu_model, predict_wav
 
 PROJECT = Path(__file__).resolve().parent
+SESSION_FILE = PROJECT / "data" / ".training-session.json"
 MODEL_FILES = PROJECT / "outputs" / "training" / "full"
 MAX_UPLOAD = 2 * 1024 * 1024
 MAX_SECONDS = 10
@@ -90,6 +93,9 @@ class DemoHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/api/training-session":
+            self.send_json(HTTPStatus.OK, {"instance": self.server.training_instance})
+            return
         if path == "/api/workbench":
             self.send_json(HTTPStatus.OK, self.workbench.snapshot())
             return
@@ -184,11 +190,38 @@ class LocalTrainingServer(ThreadingHTTPServer):
         super().server_bind()
 
 
+def training_url(port):
+    return f"http://127.0.0.1:{port}/?mode=full#training"
+
+
+def reopen_training(default_port):
+    try:
+        record = json.loads(SESSION_FILE.read_text(encoding="utf8"))
+        port = record["port"]
+        if type(port) is not int or not 1 <= port <= 65535 or default_port not in (8765, port):
+            return False
+        connection = HTTPConnection("127.0.0.1", port, timeout=1)
+        try:
+            connection.request("GET", "/api/training-session")
+            response = connection.getresponse()
+            if response.status != 200 or json.loads(response.read(192)).get("instance") != record["instance"]:
+                return False
+        finally:
+            connection.close()
+    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
+        return False
+    print(f"Reusing the running TS-3 training page: {training_url(port)}", flush=True)
+    webbrowser.open(training_url(port))
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
+    if args.open_browser and reopen_training(args.port):
+        return
     torch.set_num_threads(2)
     model, config = load_cpu_model(MODEL_FILES / "best_model.pt", MODEL_FILES / "model_config.json")
     handler = partial(DemoHandler, workbench=Workbench(PROJECT, MODEL_FILES, (model, config)))
@@ -201,10 +234,17 @@ def main():
         print(f"Port {args.port} is in use. Opening another local port.", flush=True)
         server = LocalTrainingServer(("127.0.0.1", 0), handler)
     with server:
+        server.training_instance = uuid4().hex
+        if args.open_browser or args.port == 8765:
+            SESSION_FILE.parent.mkdir(parents=True, exist_ok=True)
+            record = SESSION_FILE.with_suffix(f".{server.training_instance}.tmp")
+            record.write_text(json.dumps({"port": server.server_port, "instance": server.training_instance}),
+                              encoding="utf8")
+            record.replace(SESSION_FILE)
         print(f"TS-3 demo: http://127.0.0.1:{server.server_port}/", flush=True)
         if args.open_browser:
             threading.Thread(target=webbrowser.open,
-                             args=(f"http://127.0.0.1:{server.server_port}/?mode=full#training",),
+                             args=(training_url(server.server_port),),
                              daemon=True).start()
         try:
             server.serve_forever()

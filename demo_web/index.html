@@ -116,19 +116,35 @@
     </section>
     <section class="card process-card" data-section="training" hidden>
       <div id="online-training-links" class="local-training-hero" hidden>
-        <h2>本机完整训练</h2>
-        <p>在自己的电脑上用 PyTorch 训练 Speech Commands 完整数据集，可设置轮数和批大小，训练结束后查看独立测试结果。</p>
-        <div class="workbench-actions">
-          <a class="action-button setup-download" href="./ts3-windows-training.zip" download>下载 Windows 一键配置包</a>
-          <a id="open-local-training" class="action-button local-launch" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener">打开本机完整训练</a>
+        <header class="local-training-intro">
+          <h2 tabindex="-1">本机完整训练</h2>
+          <p>在自己的电脑上使用 PyTorch 训练 Speech Commands v0.02。可以调整训练轮数、从检查点继续，并查看独立测试集结果。</p>
+        </header>
+        <div class="local-training-options">
+          <article>
+            <h3>首次配置</h3>
+            <p>适用于 Windows x64。下载并解压整个配置包，双击 <code>setup_training.cmd</code>。</p>
+            <a class="action-button setup-download" href="./ts3-windows-training.zip" download>下载 Windows 一键配置包</a>
+            <p class="setup-note">脚本会检查 Python 和依赖，优先尝试可用的 NVIDIA CUDA，配置完成后自动打开训练页。</p>
+          </article>
+          <article>
+            <h3>已配置的电脑</h3>
+            <p>运行上次解压目录中的 <code>setup_training.cmd</code>。它会复用现有环境和同一目录已启动的服务。</p>
+            <a id="open-local-training" class="action-button local-launch" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener">打开本机完整训练</a>
+            <p class="setup-note">保持启动窗口打开。端口被占用时，使用启动窗口打印的新地址。</p>
+          </article>
         </div>
-        <ol>
-          <li>首次使用时，解压配置包，双击 <code>setup_training.cmd</code>。脚本会安装缺失的 Python 和依赖，并打开本机训练页。</li>
-          <li>以后可双击包内的 <code>start_demo.cmd</code>，或再运行一次配置脚本。保持启动窗口打开。</li>
-          <li>在本机页面选择 CPU 或可用的 NVIDIA CUDA。首次准备数据会下载约 2.4 GB 的音频并生成特征。配置包适用于 64 位 Windows。</li>
-        </ol>
         <p id="local-training-status" role="status"></p>
-        <a href="https://github.com/hunier123/-ts3-keyword-spotting#本地-cpu-演示">查看手动安装说明</a>
+        <details class="local-training-help">
+          <summary>连接失败、CPU 模式和首次数据准备</summary>
+          <label for="local-training-port">启动窗口显示的本机端口</label>
+          <div class="local-port-control">
+            <input id="local-training-port" type="number" inputmode="numeric" min="1" max="65535" step="1" value="8765" required>
+            <button id="open-custom-training" type="button">打开此端口</button>
+          </div>
+          <p>可以用 <code>setup_training.cmd --cpu</code> 选择 CPU。首次准备完整数据会下载约 2.4 GB 的语音，特征缓存生成后可以复用。</p>
+          <a href="https://github.com/hunier123/-ts3-keyword-spotting#本地-cpu-演示">查看手动安装说明</a>
+        </details>
       </div>
       <div id="native-training-controls">
       <h2>本机完整训练</h2>

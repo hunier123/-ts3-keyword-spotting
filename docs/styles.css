@@ -448,11 +448,20 @@ main > :is([data-section=data],[data-section=models]).process-card {background:t
 @media(max-width:580px){#data-directory {margin:8px 0}#dataset-info div {grid-template-columns:1fr}}
 
 .training-shortcut {background:#2861db;border-color:#2861db;text-decoration:none}
-.local-training-hero {border:1px solid #bed0f0;background:#f4f8ff;border-radius:12px;padding:clamp(16px,4vw,44px)}
-.local-training-hero p {max-width:65ch}
-.local-training-hero li {margin:.5em 0}
-.local-training-hero .workbench-actions {gap:12px;margin:24px 0}
-.local-training-hero .action-button {color:#fff;text-decoration:none;display:inline-block}
-.local-training-hero .local-launch {background:white;color:#1d4ed8}
-.local-training-hero #local-training-status:empty {display:none}
+.local-training-hero {color:#172a4a}
+.local-training-intro {background:#edf4ff;border:1px solid #d2e0f6;border-radius:10px;padding:clamp(16px,3vw,28px)}
+.local-training-intro p {max-width:65ch;margin-bottom:0}
+.local-training-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:20px 0}
+.local-training-options > article {display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid #d7e1ee;border-radius:9px;padding:20px;background:white}
+.local-training-options h3,.local-training-options p {margin:0}
+.local-training-options .action-button {text-decoration:none;display:inline-block;margin-top:auto}
+.local-training-options .local-launch {background:white;color:#1d4ed8}
+.local-training-options .setup-note {color:#526682;font-size:.875rem}
+.local-training-help {border-top:1px solid #d7e1ee;padding-top:16px}
+.local-training-help summary {cursor:pointer;font-weight:650;color:#1c4f9a}
+.local-training-help label {display:block;margin-top:16px}
+.local-port-control {display:flex;gap:8px;margin-top:8px;align-items:center}
+.local-port-control input {width:7rem;padding:7px;border:1px solid #acbdcf;border-radius:5px}
+#local-training-status:empty {display:none}
+#local-training-status {background:#f2f7ff;padding:12px;border-radius:6px}
 body[data-runtime=pages] [data-section-button=training] {box-shadow:inset 0 0 0 1px #658ee8;background:#233b61}

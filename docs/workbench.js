@@ -106,9 +106,16 @@
     document.querySelector('[data-section-button="training"] span').textContent = "本机完整训练";
     document.querySelector('[data-section-button="training"] small').textContent = "一键配置与启动";
     element("sidebar-runtime").textContent = "在线推理 · 本机 PyTorch 训练";
-    element("open-local-training").addEventListener("click", () => {
-      element("local-training-status").textContent =
-        "已在新标签页尝试打开。若显示连接失败，请先解压配置包并双击 setup_training.cmd。";
+    const status = element("local-training-status");
+    const openLocal = element("open-local-training");
+    openLocal.addEventListener("click", () => {
+      status.textContent = "若新标签页无法连接，请先启动配置脚本，或在下方填写启动窗口显示的端口。";
+    });
+    element("open-custom-training").addEventListener("click", () => {
+      const port = element("local-training-port");
+      if (!port.reportValidity()) return;
+      openLocal.href = `http://127.0.0.1:${port.valueAsNumber}/?mode=full#training`;
+      openLocal.click();
     });
 
   }
@@ -232,6 +239,14 @@
         else item.removeAttribute("aria-current");
       }
       window.history.replaceState(null, "", "#" + selected);
+      if (selected !== "inference") {
+        const heading = document.querySelector(`[data-section="${selected}"] h2`);
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({preventScroll:true});
+        }
+      }
+      window.scrollTo(0, 0);
       refresh();
     });
   }
