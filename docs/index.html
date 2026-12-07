@@ -86,7 +86,6 @@
         </ul>
       </details>
       <div class="workbench-actions">
-        <a id="prepare-colab" href="https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_preprocessing.ipynb" hidden>在 Colab 查看预处理</a>
         <a href="https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz">下载官方数据集</a>
         <button class="secondary" type="button" data-open-section="configuration">选择模型架构</button>
       </div>
@@ -110,11 +109,15 @@
     <section class="card process-card" data-section="configuration" hidden>
       <h2>模型配置</h2>
       <fieldset id="architecture-cards"><legend>选择语音识别架构</legend>
-        <label><input type="radio" name="architecture" value="keyword_cnn_v1" checked> 轻量 CNN <small>浏览器 / PyTorch · 三层卷积</small></label>
-        <label><input type="radio" name="architecture" value="keyword_ds_cnn_v1"> 深度可分离 CNN <small>本机 PyTorch · 分通道提取频谱特征</small></label>
+        <label><input type="radio" name="architecture" data-label="轻量 CNN" value="keyword_cnn_v1" checked> 轻量 CNN <small>本机 PyTorch · 三层卷积</small></label>
+        <label><input type="radio" name="architecture" data-label="深度可分离 CNN" value="keyword_ds_cnn_v1"> 深度可分离 CNN <small>本机 PyTorch · 分通道提取频谱特征</small></label>
       </fieldset>
       <h3>模型结构摘要</h3><pre id="architecture-summary" class="job-log"></pre>
-      <button class="action-button" data-open-section="training">配置训练参数</button>
+      <div class="workbench-actions">
+        <a id="open-selected-architecture" class="action-button local-model-link" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener" hidden>用所选模型打开本机训练</a>
+        <button id="configure-training" class="action-button" type="button" data-open-section="training">配置训练参数</button>
+      </div>
+      <p id="online-model-help" hidden>网页会把所选模型带到本机训练页。首次使用或需要填写备用端口时，请打开「启动说明与端口」。</p>
     </section>
     <section class="card process-card" data-section="training" hidden>
       <div id="online-training-links" class="local-training-hero" hidden>
@@ -131,6 +134,7 @@
           </article>
           <article>
             <h3>已配置的电脑</h3>
+            <p>所选架构 <strong class="selected-architecture"></strong></p>
             <p>运行上次解压目录中的 <code>setup_training.cmd</code>。它会复用现有环境和同一目录已启动的服务。</p>
             <a id="open-local-training" class="action-button local-launch" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener">打开本机完整训练</a>
             <p class="setup-note">保持启动窗口打开。端口被占用时，使用启动窗口打印的新地址。</p>
@@ -157,6 +161,7 @@
         </ol>
         <p>PyTorch 完整训练使用 AdamW 与加权交叉熵，按验证集宏平均召回率选权重。</p>
       </details>
+      <p>所选架构 <strong class="selected-architecture"></strong></p>
       <form id="train-form">
         <div class="training-fields">
           <label>运行模式<select name="mode"><option value="smoke">快速验证 · 固定 1 轮</option><option value="full">完整训练与测试</option></select></label>
@@ -178,7 +183,7 @@
       <div id="live-plots" class="plot-grid"></div>
       <p id="training-device-info">正在检查本机训练设备…</p>
       <p id="actual-training-device" hidden></p>
-      <p id="training-help">训练使用当前电脑的算力。用 Google Colab 训练时，请运行仓库里的 <code>ts3_training.ipynb</code>。</p>
+      <p id="training-help">训练在当前电脑运行。可在「模型配置」切换架构。</p>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
       <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>

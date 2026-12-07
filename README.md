@@ -1,10 +1,8 @@
 # TS-3 语音关键词识别
 
-**[打开浏览器训练界面](https://hunier123.github.io/-ts3-keyword-spotting/#training)** · **[打开在线推理演示](https://hunier123.github.io/-ts3-keyword-spotting/)** · [在 Colab 现场训练一轮](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)
+**[打开模型配置](https://hunier123.github.io/-ts3-keyword-spotting/#configuration)** · **[打开在线推理演示](https://hunier123.github.io/-ts3-keyword-spotting/)**
 
-答辩时打开「浏览器训练界面」，选择「浏览器本机训练 · 小样本」，填写轮数并点击「开始训练」。同一个 CNN 和优化器会连续训练，页面逐轮显示进度、训练损失和验证指标，并可下载 TensorFlow.js 模型。自动选择优先使用硬件 WebGL，未检测到时使用 CPU。
-
-训练成功后会自动打开「结果评估」并选中本次记录。浏览器训练在当前浏览器保存模型与验证曲线，重新打开页面后可以从训练记录列表找回。本机 PyTorch 的完整训练在 `data/workbench/` 中按运行编号保存，结果评估显示独立测试指标、混淆矩阵和模型下载。训练失败时可在训练页查看原因，已有评估记录仍可切换。
+答辩时在公开网页选择轻量 CNN 或深度可分离 CNN，再点击「用所选模型打开本机训练」。本机页面会选中同一架构，可以设置轮数并查看训练进度。训练成功后自动打开「结果评估」，显示本次测试指标、混淆矩阵和模型下载。训练记录按运行编号保存在本机的 `data/workbench/`。
 
 在线版提供四类语音推理、数据划分与历史评估。要在自己的电脑上训练完整数据集，请在「本机完整训练」下载 Windows 一键配置包，解压后双击 setup_training.cmd。脚本会安装缺失的 Python、PyTorch 和依赖，并打开本机训练页。训练结果和模型保存在运行服务的电脑上。再次运行配置脚本会复用同一目录下的已启动服务。需要强制使用 CPU 时，在该目录运行 setup_training.cmd --cpu。
 
@@ -47,7 +45,7 @@
 
 ## 在 Google Colab 训练与下载结果
 
-1. [在 Colab 打开现场训练](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)，或在在线演示的「模型训练」下载带参数的笔记本，再上传到 Colab。
+1. [在 Colab 打开现场训练](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb)。
 2. 默认 `mode` 为 `smoke`，训练一轮并验证 CPU 权重加载。在「运行时 → 更改运行时类型」可选 GPU。要复现完整实验，在第一格把 `mode` 改为 `full`，把 `batch_size` 改为 128，保留 8 轮。
 3. 从上往下运行。代码包和小样本包均从公开仓库下载。完整训练首次需要下载约 2.43 GB 官方数据并生成约 2.8 GB 特征缓存。同一运行时里的后续训练可复用缓存。
 4. 运行最后一格查看结果并下载产物 ZIP。完整训练会生成测试指标、训练曲线和混淆矩阵。

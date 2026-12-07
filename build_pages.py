@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from torch.nn.utils import fuse_conv_bn_eval
 
 from audio_features import MEL_FILTERS
-from keyword_model import load_cpu_model
+from keyword_model import architecture_profiles, load_cpu_model
 
 PROJECT = Path(__file__).resolve().parent
 TRAINING = PROJECT / "outputs" / "training"
@@ -84,7 +84,7 @@ def export_training_results():
                             ("cpu", "cpu_verification.json")):
             runs[key][field] = json.loads((checkpoint / name).read_text(encoding="utf-8"))
         write_json(DESTINATION / model_name, export_model(checkpoint))
-    write_json(DESTINATION / "workbench.json", {"runs": runs, "job": None})
+    write_json(DESTINATION / "workbench.json", {"runs": runs, "job": None, "architectures": architecture_profiles()})
 
 
 def write_json(path, value):
@@ -115,13 +115,12 @@ def main():
     (DESTINATION / ".nojekyll").touch()
     (DESTINATION / "index.html").write_text(export_html(), encoding="utf-8")
     export_training_results()
-    shutil.copyfile(PROJECT / "ts3_training.ipynb", DESTINATION / "training.ipynb")
     for name in ("app.js", "browser_model.js", "evaluation_import.js",
                  "mic-processor.js", "styles.css", "workbench.js"):
         shutil.copyfile(WEB / name, DESTINATION / name)
     shutil.copytree(WEB / "vendor", DESTINATION / "vendor", dirs_exist_ok=True)
     export_windows_bundle()
-    for obsolete in ("quick-training.f32", "browser_training.js"):
+    for obsolete in ("quick-training.f32", "browser_training.js", "training.ipynb"):
         (DESTINATION / obsolete).unlink(missing_ok=True)
     samples = DESTINATION / "samples"
     samples.mkdir(exist_ok=True)

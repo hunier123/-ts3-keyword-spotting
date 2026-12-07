@@ -6,6 +6,18 @@
   const online = document.body.dataset.runtime === "pages";
   let architectures = {};
   const cards = element("architecture-cards");
+  const pageParams = new URLSearchParams(location.search);
+  const requestedArchitecture = [...cards.querySelectorAll("input")].find(
+    option => option.value === pageParams.get("architecture")
+  );
+  if (requestedArchitecture) requestedArchitecture.checked = true;
+
+  function localTrainingUrl(port = 8765) {
+    const url = new URL(`http://127.0.0.1:${port}/?mode=full#training`);
+    url.searchParams.set("architecture", cards.querySelector(":checked").value);
+    return url.href;
+  }
+
   function renderArchitecture() {
     for (const option of cards.querySelectorAll("input")) {
       const info = architectures[option.value];
@@ -14,6 +26,15 @@
       if (info) badge.textContent=info.parameters.toLocaleString()+" 个参数";
     }
     const selected = cards.querySelector(":checked");
+    document.querySelectorAll(".selected-architecture").forEach(label => {
+      label.textContent = selected.dataset.label;
+    });
+    if (online) {
+      const port = element("local-training-port");
+      const url = localTrainingUrl(port.validity.valid ? port.valueAsNumber : 8765);
+      element("open-selected-architecture").href = url;
+      element("open-local-training").href = url;
+    }
     const info = architectures[selected.value];
     element("architecture-summary").textContent = [
       "输入 64 × 101 对数梅尔频谱", "输出 go / yes / unknown / silence",
@@ -22,7 +43,6 @@
     ].filter(Boolean).join("\n");
   }
   cards.addEventListener("change", renderArchitecture);
-  if (online) cards.querySelector('[value="keyword_ds_cnn_v1"]').disabled = true;
   renderArchitecture();
   const runLabels = {baseline: "初始完整训练", full: online ? "RTX 4060 · 8 轮完整训练" : "最近一次完整训练",
                      smoke: "最近一次快速验证"};
@@ -99,7 +119,9 @@
 
   if (online) {
     element("prepare-data").hidden = true;
-    element("prepare-colab").hidden = false;
+    element("open-selected-architecture").hidden = false;
+    element("online-model-help").hidden = false;
+    element("configure-training").textContent = "启动说明与端口";
     element("online-training-links").hidden = false;
     element("native-training-controls").hidden = true;
     document.querySelector(".training-shortcut").hidden = false;
@@ -111,10 +133,10 @@
     openLocal.addEventListener("click", () => {
       status.textContent = "若新标签页无法连接，请先启动配置脚本，或在下方填写启动窗口显示的端口。";
     });
+    const port = element("local-training-port");
+    port.addEventListener("input", renderArchitecture);
     element("open-custom-training").addEventListener("click", () => {
-      const port = element("local-training-port");
       if (!port.reportValidity()) return;
-      openLocal.href = `http://127.0.0.1:${port.valueAsNumber}/?mode=full#training`;
       openLocal.click();
     });
 
@@ -584,11 +606,11 @@
       const response = await fetch(online ? "./workbench.json" : "/api/workbench");
       if (!response.ok) throw new Error("无法读取项目状态。");
       const data = await response.json();
+      architectures = data.architectures || {};
+      renderArchitecture();
       if (!online) {
         renderLibrary(data.library || []);
         renderCheckpoints(data);
-        architectures = data.architectures || {};
-        renderArchitecture();
         activeRun = data.active_run;
         renderTrainingDevice(data.training_device);
       }
@@ -652,7 +674,7 @@
     form.elements.epochs.disabled = smoke;
     form.elements.epochs.value = smoke ? 1 : 8;
   });
-  if (!online && new URLSearchParams(window.location.search).get("mode") === "full") {
+  if (!online && pageParams.get("mode") === "full") {
     form.elements.mode.value = "full";
     form.elements.mode.dispatchEvent(new Event("change"));
   }

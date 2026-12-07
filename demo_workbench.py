@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import torch
 
-from keyword_model import ARCHITECTURE, SEPARABLE, create_model, load_cpu_model
+from keyword_model import ARCHITECTURE, architecture_profiles, load_cpu_model
 
 ARTIFACTS = {
     "best_model.pt": "application/octet-stream",
@@ -52,11 +52,7 @@ class Workbench:
         self.active_inference = inference
         self.active_run = "baseline"
         cuda_available = torch.cuda.is_available()
-        self.architectures = {}
-        for key in (ARCHITECTURE, SEPARABLE):
-            model = create_model(key, 4)
-            self.architectures[key] = {"summary": str(model.layers),
-                                       "parameters": sum(p.numel() for p in model.parameters())}
+        self.architectures = architecture_profiles()
         self.training_device = {
             "torch_version": torch.__version__,
             "cuda_version": torch.version.cuda,

@@ -465,3 +465,5 @@ main > :is([data-section=data],[data-section=models]).process-card {background:t
 #local-training-status:empty {display:none}
 #local-training-status {background:#f2f7ff;padding:12px;border-radius:6px}
 body[data-runtime=pages] [data-section-button=training] {box-shadow:inset 0 0 0 1px #658ee8;background:#233b61}
+
+.workbench-actions a.local-model-link {color:#fff;text-decoration:none}

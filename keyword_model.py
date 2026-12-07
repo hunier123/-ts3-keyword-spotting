@@ -50,6 +50,17 @@ def create_model(architecture, num_classes):
     return model
 
 
+def architecture_profiles():
+    profiles = {}
+    for architecture in (ARCHITECTURE, SEPARABLE):
+        model = create_model(architecture, 4)
+        profiles[architecture] = {
+            "summary": str(model.layers),
+            "parameters": sum(parameter.numel() for parameter in model.parameters()),
+        }
+    return profiles
+
+
 def load_cpu_model(weights_path, config_path):
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if config["preprocessing"] != PREPROCESSING:
