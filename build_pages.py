@@ -63,7 +63,7 @@ def export_html():
     navigation = f"""    <nav class="workbench-actions" aria-label="课程材料">
       <a href="{REPOSITORY}">项目与复现说明</a>
       <a href="{REPOSITORY}/tree/main/outputs/training/full">训练图表与测试结果</a>
-      <a href="{REPOSITORY}/tree/main/outputs/defense">答辩材料</a>
+      <a href="./ts3-defense.pptx" download>下载答辩 PPT</a>
     </nav>
 """
     return page.replace('  </main>\n', navigation + '  </main>\n')
