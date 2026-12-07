@@ -2,6 +2,10 @@
   const element = (id) => document.getElementById(id);
   const form = element("train-form");
   const runSelect = element("eval-run");
+  const modelSource = element("model-source");
+  const modelName = element("model-name");
+  const librarySelect = element("library-select");
+  const libraryStatus = element("library-status");
   const activateModel = element("activate-model");
   const online = document.body.dataset.runtime === "pages";
   let architectures = {};
@@ -12,8 +16,8 @@
   );
   if (requestedArchitecture) requestedArchitecture.checked = true;
 
-  function localTrainingUrl(port = 8765) {
-    const url = new URL(`http://127.0.0.1:${port}/?mode=full#training`);
+  function localTrainingUrl(port = 8765, section = "training") {
+    const url = new URL(`http://127.0.0.1:${port}/?mode=full#${section}`);
     url.searchParams.set("architecture", cards.querySelector(":checked").value);
     return url.href;
   }
@@ -34,6 +38,7 @@
       const url = localTrainingUrl(port.validity.valid ? port.valueAsNumber : 8765);
       element("open-selected-architecture").href = url;
       element("open-local-training").href = url;
+      element("open-local-models").href = localTrainingUrl(port.validity.valid ? port.valueAsNumber : 8765, "models");
     }
     const info = architectures[selected.value];
     element("architecture-summary").textContent = [
@@ -57,7 +62,7 @@
   let artifactUrls = [];
   let activeSection = "inference";
   let requestPending = false;
-  let loading = false;
+  let pendingRefresh = null;
   let activeRun = "baseline";
   let watchedRun = null;
   const previewObserver = new IntersectionObserver(async entries => {
@@ -153,30 +158,55 @@
     } catch(error) {element("train-status").textContent = error.message;}
   }
   let library = [];
+  let libraryPending = false;
+  let paintBrowserLibrary = null;
+  function updateLibraryButtons() {
+    element("save-named").disabled = libraryPending || !modelSource.value || !modelName.value.trim();
+    element("export-onnx").disabled = online || libraryPending || !librarySelect.value;
+  }
+  modelName.oninput = modelSource.onchange = librarySelect.onchange = updateLibraryButtons;
+  updateLibraryButtons();
   async function libraryAction(action,id) {
-    const status = element("library-status");
+    if (libraryPending) return;
+    libraryPending = true;
+    updateLibraryButtons();
     try {
-      status.textContent = "正在处理…";
+      libraryStatus.textContent = "正在处理…";
       const response = await fetch("/api/library", {method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action,id,name:element("model-name").value,run:runSelect.value})});
+        body:JSON.stringify({action,id,name:modelName.value.trim(),run:modelSource.value})});
       const data = await response.json();
       if (!response.ok) throw Error(data.error);
-      await refresh();
-      status.textContent = action === "load" ? "推理模型已加载" : "操作完成";
-    } catch(error) {status.textContent = error.message;}
+      await refresh({fresh:true});
+      if (action === "save") librarySelect.value = data.id;
+      if (action === "load") element("reset").click();
+      libraryStatus.textContent = {
+        save: "模型已保存。可在列表中加载或下载，也可直接导出 ONNX。",
+        load: "推理模型已切换，可打开「实时推理」验证。",
+        export: "ONNX 已通过输出校验，可在列表中下载。",
+        delete: "模型已从列表移除。",
+      }[action];
+    } catch(error) {
+      libraryStatus.textContent = error.message;
+    } finally {
+      libraryPending = false;
+      updateLibraryButtons();
+    }
   }
   element("save-named").onclick = () => libraryAction("save");
-  element("export-onnx").onclick = () => libraryAction("export",element("library-select").value);
-  element("refresh-models").onclick = refresh;
+  element("export-onnx").onclick = () => libraryAction("export",librarySelect.value);
+  element("refresh-models").onclick = async () => {
+    libraryStatus.textContent = "";
+    await refresh({fresh:true});
+    if (!libraryStatus.textContent) libraryStatus.textContent = library.length ? "模型列表已刷新。" : "还没有保存的模型。";
+  };
   function renderLibrary(items) {
-    element("save-source").textContent = "当前评估记录 · " + (runSelect.selectedOptions[0]?.textContent || "请选择训练记录");
     const list = element("library-list");
     const key = JSON.stringify(items);
     if (list.dataset.key === key) return;
     library = items;
     list.dataset.key = key;
     list.replaceChildren();
-    const select = element("library-select");
+    const select = librarySelect;
     const previous = select.value;
     select.replaceChildren();
     for (const item of items) {
@@ -192,8 +222,15 @@
       }
     }
     if (items.some(item=>item.id===previous)) select.value=previous;
+    if (!items.length) add(list,"p","还没有保存的模型。");
+    updateLibraryButtons();
   }
   if (online) {
+    element("online-library-help").hidden = false;
+    element("onnx-controls").hidden = true;
+    element("model-training-help").addEventListener("click", () => {
+      element("local-training-port").closest("details").open = true;
+    });
     const storageKey = "ts3-named-browser-models";
     let links = [];
     const paint = () => {
@@ -215,18 +252,21 @@
         add(row,"button","删除").onclick = () => {localStorage.setItem(storageKey,JSON.stringify(links.filter(link=>link.id!==item.id)));paint();};
       }
     };
+    paintBrowserLibrary = paint;
     element("refresh-models").onclick = paint;
     element("save-named").onclick = () => {
-      const name=element("model-name").value.trim(), run=runSelect.value;
+      const name=modelName.value.trim(), run=modelSource.value;
       if (!name || !imported.get(run)?.blobs?.["weights.bin"]) {
-        element("library-status").textContent="请先在结果评估选择浏览器训练记录，并输入模型名称";return;
+        libraryStatus.textContent="请选择已导入的浏览器模型并输入名称。";return;
       }
       links.push({id:crypto.randomUUID(),name,run,time:Date.now()});
-      localStorage.setItem(storageKey,JSON.stringify(links));paint();
+      try {
+        localStorage.setItem(storageKey,JSON.stringify(links));paint();
+        libraryStatus.textContent="浏览器模型已保存。";
+      } catch (error) {libraryStatus.textContent=error.message;}
     };
     document.querySelector('[data-section-button=models]').addEventListener("click",paint);
-    for (const id of ["export-onnx","library-select"]) element(id).disabled = true;
-    element("library-status").textContent = "浏览器模型保存在本机，ONNX 导出请使用本机 PyTorch 版。";
+    element("library-controls").hidden = true;
   }
   function renderCheckpoints(data) {
     const stop = element("stop-training");
@@ -368,12 +408,29 @@
     }
     if (saved.some(([id]) => id === selection)) runSelect.value = selection;
     else if (newest) runSelect.value = newest;
+    const modelChoices = saved.filter(([id, run]) => online
+      ? imported.get(id)?.blobs?.["weights.bin"]
+      : run.files?.includes("best_model.pt") && run.files.includes("model_config.json"));
+    const previous = modelSource.value;
+    modelSource.replaceChildren();
+    for (const [id] of modelChoices) {
+      add(modelSource, "option", (id === newest ? "最近完成 · " : "") + runName(id)).value = id;
+    }
+    if (modelChoices.some(([id]) => id === previous)) modelSource.value = previous;
+    else if (modelChoices.some(([id]) => id === newest)) modelSource.value = newest;
+    else if (!modelChoices.length) add(modelSource,"option","暂无可保存的模型").value = "";
+    if (online) {
+      element("library-controls").hidden = !modelChoices.length;
+      paintBrowserLibrary?.();
+    }
+    updateLibraryButtons();
     renderEvaluation();
     renderActiveModel();
   }
 
   function showCompletedRun(id) {
     refreshRunChoices(id);
+    if ([...modelSource.options].some(option => option.value === id)) modelSource.value = id;
     if (activeSection === "training") {
       sectionButtons.find((button) => button.dataset.sectionButton === "evaluation").click();
       element("evaluation-title").focus();
@@ -599,9 +656,20 @@
     if (status.textContent !== message) status.textContent = message;
   }
 
-  async function refresh() {
-    if (loading || (online && Object.keys(runs).length)) return;
-    loading = true;
+  async function refresh({fresh = false} = {}) {
+    if (online && Object.keys(runs).length) return;
+    if (pendingRefresh) {
+      await pendingRefresh;
+      if (!fresh) return;
+      if (pendingRefresh) return pendingRefresh;
+    }
+    const request = readWorkbench();
+    pendingRefresh = request;
+    try { await request; }
+    finally { if (pendingRefresh === request) pendingRefresh = null; }
+  }
+
+  async function readWorkbench() {
     try {
       const response = await fetch(online ? "./workbench.json" : "/api/workbench");
       if (!response.ok) throw new Error("无法读取项目状态。");
@@ -636,10 +704,8 @@
       if (!online) renderJob(data.job);
       renderActiveModel();
     } catch (error) {
-      const targets = {data: "prepare-status", training: "train-status", evaluation: "eval-summary"};
+      const targets = {data: "prepare-status", training: "train-status", evaluation: "eval-summary", models:"library-status"};
       if (targets[activeSection]) element(targets[activeSection]).textContent = error.message;
-    } finally {
-      loading = false;
     }
   }
 

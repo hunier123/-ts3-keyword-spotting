@@ -99,9 +99,23 @@
     </section>
     <section class="card process-card" data-section="models" hidden>
       <h2>模型管理</h2>
-      <article><h3>保存当前模型</h3><p id="save-source"></p><input id="model-name" maxlength="80" placeholder="模型名称"><button id="save-named" class="action-button">保存模型</button></article>
-      <article><h3>导出 ONNX 格式</h3><select id="library-select" aria-label="已保存模型"></select><button id="export-onnx" class="action-button">导出 ONNX</button></article>
-      <article><h3>已保存模型列表</h3><button id="refresh-models">刷新列表</button><div id="library-list"></div></article>
+      <article id="online-library-help" hidden>
+        <h3>管理本机训练的模型</h3>
+        <p>在本机工作台可以选择训练记录、保存模型、切换推理模型和导出 ONNX。</p>
+        <div class="workbench-actions">
+          <a id="open-local-models" class="action-button local-model-link" href="http://127.0.0.1:8765/#models" target="_blank" rel="noopener">打开本机模型管理</a>
+          <button id="model-training-help" type="button" data-open-section="training">查看启动说明与端口</button>
+        </div>
+      </article>
+      <div id="library-controls">
+        <article><h3>保存模型</h3>
+          <label>训练记录 <select id="model-source"></select></label>
+          <label>模型名称 <input id="model-name" maxlength="80"></label>
+          <button id="save-named" class="action-button">保存模型</button>
+        </article>
+        <article id="onnx-controls"><h3>导出 ONNX 格式</h3><select id="library-select" aria-label="已保存模型"></select><button id="export-onnx" class="action-button">导出 ONNX</button></article>
+        <article><h3>已保存模型列表</h3><button id="refresh-models">刷新列表</button><div id="library-list"></div></article>
+      </div>
       <p id="library-status" role="status"></p><button data-open-section="evaluation">查看训练记录与下载模型</button>
     </section>
     <section class="card process-card" data-section="configuration" hidden>
