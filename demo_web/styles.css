@@ -973,19 +973,56 @@ main .project-nav [data-section-button=home] { grid-template-columns: 1fr; }
   align-items: center;
   justify-content: space-between;
 }
+/* Keep scene geometry in the stylesheet so the local CSP can enforce its inline-style restriction. */
+.scene-shapes i:nth-child(1) { --i: 0; --home-height: 9%; --data-height: 9%; }
+.scene-shapes i:nth-child(2) { --i: 1; --home-height: 19%; --data-height: 23%; }
+.scene-shapes i:nth-child(3) { --i: 2; --home-height: 34%; --data-height: 45%; }
+.scene-shapes i:nth-child(4) { --i: 3; --home-height: 40%; --data-height: 53%; }
+.scene-shapes i:nth-child(5) { --i: 4; --home-height: 28%; --data-height: 35%; }
+.scene-shapes i:nth-child(6) { --i: 5; --home-height: 19%; --data-height: 23%; }
+.scene-shapes i:nth-child(7) { --i: 6; --home-height: 51%; --data-height: 65%; }
+.scene-shapes i:nth-child(8) { --i: 7; --home-height: 69%; --data-height: 87%; }
+.scene-shapes i:nth-child(9) { --i: 8; --home-height: 60%; --data-height: 74%; }
+.scene-shapes i:nth-child(10) { --i: 9; --home-height: 26%; --data-height: 30%; }
+.scene-shapes i:nth-child(11) { --i: 10; --home-height: 38%; --data-height: 43%; }
+.scene-shapes i:nth-child(12) { --i: 11; --home-height: 76%; --data-height: 84%; }
+.scene-shapes i:nth-child(13) { --i: 12; --home-height: 86%; --data-height: 90%; }
+.scene-shapes i:nth-child(14) { --i: 13; --home-height: 62%; --data-height: 60%; }
+.scene-shapes i:nth-child(15) { --i: 14; --home-height: 13%; --data-height: 12%; }
+.scene-shapes i:nth-child(16) { --i: 15; --home-height: 58%; --data-height: 48%; }
+.scene-shapes i:nth-child(17) { --i: 16; --home-height: 91%; --data-height: 65%; }
+.scene-shapes i:nth-child(18) { --i: 17; --home-height: 87%; --data-height: 54%; }
+.scene-shapes i:nth-child(19) { --i: 18; --home-height: 50%; --data-height: 27%; }
+.scene-shapes i:nth-child(20) { --i: 19; --home-height: 23%; --data-height: 13%; }
+.scene-shapes i:nth-child(21) { --i: 20; --home-height: 70%; --data-height: 9%; }
+.scene-shapes i:nth-child(22) { --i: 21; --home-height: 90%; }
+.scene-shapes i:nth-child(23) { --i: 22; --home-height: 74%; }
+.scene-shapes i:nth-child(24) { --i: 23; --home-height: 31%; }
+.scene-shapes i:nth-child(25) { --i: 24; --home-height: 35%; }
+.scene-shapes i:nth-child(26) { --i: 25; --home-height: 68%; }
+.scene-shapes i:nth-child(27) { --i: 26; --home-height: 73%; }
+.scene-shapes i:nth-child(28) { --i: 27; --home-height: 50%; }
+.scene-shapes i:nth-child(29) { --i: 28; --home-height: 14%; }
+.scene-shapes i:nth-child(30) { --i: 29; --home-height: 35%; }
+.scene-shapes i:nth-child(31) { --i: 30; --home-height: 49%; }
+.scene-shapes i:nth-child(32) { --i: 31; --home-height: 41%; }
+.scene-shapes i:nth-child(33) { --i: 32; --home-height: 23%; }
+.scene-shapes i:nth-child(34) { --i: 33; --home-height: 11%; }
+.scene-shapes i:nth-child(35) { --i: 34; --home-height: 9%; }
 .scene-shapes i {
   display: block;
   background: linear-gradient(0deg, #50515c, #e0e2ea 53%, #777b89);
-  height: var(--amplitude);
   width: clamp(3px, .8vw, 13px);
 }
 .scene-home .scene-shapes {
-  inset: 8% 14% 38%;
+  inset: 8% 14% auto;
+  height: 54%;
   align-items: center;
   gap: 3px;
   transform: rotate(-9deg);
 }
 .scene-home .scene-shapes i {
+  height: var(--home-height);
   width: min(1.45vw, 23px);
   clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
   box-shadow: 0 0 18px #dce0fb30;
@@ -1001,8 +1038,8 @@ main .project-nav [data-section-button=home] { grid-template-columns: 1fr; }
   text-shadow: 0 2px 16px #101116, 0 2px 30px #101116;
 }
 .section-banner .scene-shapes i, .opening .scene-shapes i { opacity: .52; }
-.scene-data .scene-shapes { inset: 16% 65% 16% 5%; gap: 4px; }
-.scene-data .scene-shapes i { flex: 1; min-width: 2px; }
+.scene-data .scene-shapes { inset: 16% 65% auto 5%; height: 68%; gap: 4px; }
+.scene-data .scene-shapes i { flex: 1; min-width: 2px; height: var(--data-height); }
 .scene-configuration .scene-shapes {
   inset: 13% 6% 13% 71%;
   display: grid;
