@@ -12,7 +12,7 @@
 | --- | --- |
 | 复现训练 | [Colab GPU 训练笔记本](https://colab.research.google.com/github/hunier123/-ts3-keyword-spotting/blob/main/ts3_training.ipynb) · [训练代码包](ts3_training_code.zip) · [本地 GPU / CPU 说明](#本地-cpu-演示) |
 | 已完成的训练与测试 | [CPU 基准结果](outputs/training/full/) · [RTX 4060 训练结果](outputs/training/gpu/) |
-| 答辩材料 | [答辩 PPT](outputs/defense/TS-3_语音关键词识别_结课答辩.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt) |
+| 答辩材料 | [答辩 PPT](docs/ts3-defense.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt) |
 
 项目用短 WAV 的对数梅尔频谱训练四分类 CNN，识别 `go`、`yes`、其他词和静音／背景声。
 
@@ -162,7 +162,7 @@ python train_ts3.py --mode full --epochs 8 --batch-size 128 --learning-rate 0.00
 
 ## 答辩材料
 
-[可编辑答辩 PPT](outputs/defense/TS-3_语音关键词识别_结课答辩.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt)
+[可编辑答辩 PPT](docs/ts3-defense.pptx) · [90 秒录屏脚本](outputs/defense/TS-3_90秒录屏脚本.txt)
 
 ## 更新在线演示
 
