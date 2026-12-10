@@ -5,6 +5,8 @@ const upload = get("upload");
 const uploadZone = get("upload-zone");
 const analyze = get("analyze");
 const reset = get("reset");
+const wakeDemo = get("wake-demo");
+const wakePanel = get("status").closest("[data-wake-state]");
 const micToggle = get("mic-toggle");
 const micLevel = get("mic-level");
 const micDevice = get("mic-device");
@@ -15,8 +17,8 @@ const views = new Map([...document.querySelectorAll("[data-view]")].map((element
 const labels = {go: "go", yes: "yes", unknown: "其他词", silence: "静音 / 背景声"};
 const commands = new Map([["yes", {view: "records", action: "打开识别记录"}]]);
 const states = {
-  standby: {title: "待唤醒", hint: "先识别唤醒词 go，再输入指令。"},
-  awake: {title: "已唤醒", hint: "现在可以输入 yes 打开识别记录。"},
+  standby: {title: "待唤醒", hint: "说 go 或播放示例，唤醒识别系统。"},
+  awake: {title: "已唤醒", hint: "说 yes 或播放示例，打开识别记录。"},
   records: {title: "识别记录已打开", hint: "可返回控制台，或重新待唤醒。"},
 };
 
@@ -55,6 +57,16 @@ function setError(message = "") {
 }
 
 function renderState() {
+  if (wakePanel.dataset.wakeState !== state) {
+    wakePanel.dataset.wakeState = state;
+    wakePanel.dataset.wakeTransition = state;
+  }
+  const nextSample = state === "awake" ? "yes" : "go";
+  wakeDemo.dataset.sample = nextSample;
+  wakeDemo.dataset.filename = nextSample + ".wav";
+  wakeDemo.textContent = "播放 " + nextSample + " 示例";
+  wakeDemo.hidden = state === "records";
+  wakeDemo.setAttribute("aria-pressed", String(nextSample === selected?.sample));
   get("status").textContent = states[state].title;
   get("status-hint").textContent = states[state].hint;
   const activeView = views.has(state) ? state : "console";
@@ -138,6 +150,7 @@ function renderSpectrum(spectrum = null) {
 }
 
 function clearAnalysis() {
+  get("result-source").textContent = "";
   for (const field of ["prediction", "confidence", "effect"]) get(field).textContent = "—";
   showScores();
   renderSpectrum();
@@ -152,11 +165,56 @@ function showScores(scores) {
     row.querySelector("output").textContent = (score * 100).toFixed(1) + "%";
   }
 }
+function updatePlayhead() {
+  if (!Number.isFinite(audio.duration) || get("playhead").hidden) return;
+  get("playhead").style.left = (100 * audio.currentTime / audio.duration) + "%";
+  get("wave-time").textContent = audio.currentTime.toFixed(2) + " / " + audio.duration.toFixed(2) + " 秒";
+}
+for (const event of ["loadedmetadata", "timeupdate", "seeked", "ended"]) audio.addEventListener(event, updatePlayhead);
+
+function drawWave(canvas, samples) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const mid = canvas.height / 2;
+  ctx.fillStyle = getComputedStyle(canvas).getPropertyValue("--signal-ink").trim();
+  for (let x = 0; x < canvas.width; x += 3) {
+    let low = 0, high = 0;
+    const end = Math.min(samples.length, Math.ceil((x+3)*samples.length/canvas.width));
+    for (let i = Math.floor(x*samples.length/canvas.width); i < end; i++) {
+      low = Math.min(low,samples[i]);
+      high = Math.max(high,samples[i]);
+    }
+    ctx.fillRect(x,mid-high*mid,2,Math.max(1,(high-low)*mid));
+  }
+}
+
+async function renderWave(blob) {
+  const canvas = get("wave");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  get("wave-empty").hidden = false;
+  get("wave-empty").textContent = "正在读取波形…";
+  get("playhead").hidden = true;
+  get("wave-time").textContent = "";
+  try {
+    const decoder = new OfflineAudioContext(1, 1, 16000);
+    const buffer = await decoder.decodeAudioData(await blob.arrayBuffer());
+    if (selected?.blob !== blob) return;
+    const samples = buffer.getChannelData(0);
+    drawWave(canvas, samples);
+    get("wave-empty").hidden = true;
+    get("playhead").hidden = false;
+    updatePlayhead();
+  } catch {
+    if (selected?.blob === blob) get("wave-empty").textContent = "无法解码此录音的波形";
+  }
+}
 function selectAudio(blob, filename, sample = null) {
   selected = {blob, filename, sample};
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(blob);
   audio.src = audioUrl;
+  renderWave(blob);
   get("filename").textContent = filename;
   setError();
   clearAnalysis();
@@ -210,7 +268,8 @@ function applyPrediction(result, filename, session = null) {
     && before === "standby" && commands.has(result.trigger);
   const recordAction = !session || before !== state || ignoredCommand;
 
-  get("prediction").textContent = label;
+  get("result-source").textContent = "输入 · " + filename;
+  get("prediction").textContent = result.label;
   get("confidence").textContent = score;
   showScores(result.scores);
   if (recordAction || get("effect").textContent === "—") get("effect").textContent = action;
@@ -318,6 +377,7 @@ async function updateMicDevices(session, track) {
 async function analyzeWindow(session, {samples, generation, sequence}) {
   if (microphone !== session || session.generation !== generation) return;
   const peak = updateMicLevel(samples);
+  drawWave(get("mic-wave"), samples);
   if (session.request) return;
   const controller = new AbortController();
   session.request = controller;
@@ -357,6 +417,8 @@ async function startMicrophone(deviceId) {
   audio.pause();
   setMicError();
   clearAnalysis();
+  const wave = get("mic-wave");
+  wave.getContext("2d").clearRect(0, 0, wave.width, wave.height);
   micLevel.value = -70;
   get("mic-db").textContent = "—";
   get("mic-level-hint").textContent = "等待麦克风送入声音…";
@@ -434,6 +496,8 @@ for (const button of sampleButtons) {
       const response = await fetch("./samples/" + button.dataset.filename);
       if (!response.ok) throw new Error("无法加载样例音频。");
       selectAudio(await response.blob(), button.dataset.filename, button.dataset.sample);
+      audio.play().catch(() => setError("浏览器暂停了试听，可用播放器播放原音。"));
+      applyPrediction(await requestPrediction(selected.blob), selected.filename);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -488,7 +552,7 @@ for (const button of document.querySelectorAll("[data-return]")) {
     state = "awake";
     refreshMicrophoneWindow();
     renderState();
-    (microphone ? micToggle : analyze).focus();
+    (microphone ? micToggle : wakeDemo).focus();
   });
 }
 

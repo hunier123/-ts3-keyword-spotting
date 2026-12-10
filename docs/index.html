@@ -29,16 +29,30 @@
     <aside class="workbench-sidebar">
       <h2>关键词识别工作台</h2>
       <nav class="project-nav" aria-label="项目功能">
-        <button type="button" data-section-button="data"><span>数据管理</span><small>语音样本与官方划分</small></button>
-        <button type="button" data-section-button="configuration"><span>模型配置</span><small>选择网络与查看结构</small></button>
-        <button type="button" data-section-button="training"><span>训练管理</span><small>模型配置与轮次进度</small></button>
-        <button type="button" data-section-button="models"><span>模型管理</span><small>保存、加载与导出</small></button>
-        <button type="button" data-section-button="evaluation"><span>结果评估</span><small>训练记录与模型文件</small></button>
-        <button type="button" data-section-button="inference" aria-current="page"><span>推理预测</span><small>WAV 与麦克风识别</small></button>
+        <button type="button" data-section-button="home" aria-current="page"><span>首页</span></button>
+        <button type="button" data-section-button="data"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0Zm0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg><span>数据管理</span><small>语音样本与官方划分</small></button>
+        <button type="button" data-section-button="configuration"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h8m5 0h3M4 12h2m5 0h9M4 18h9m5 0h2M12 3v6M7 9v6m7 0v6"/></svg><span>模型配置</span><small>选择网络与查看结构</small></button>
+        <button type="button" data-section-button="training"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 13h4l3-8 4 15 3-9h4"/></svg><span>本机完整训练</span><small>模型配置与轮次进度</small></button>
+        <button type="button" data-section-button="models"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><span>模型管理</span><small>保存、加载与导出</small></button>
+        <button type="button" data-section-button="evaluation"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3v17h17M8 16v-4m5 4V6m5 10V9"/></svg><span>结果评估</span><small>训练记录与模型文件</small></button>
+        <button type="button" data-section-button="inference"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6Zm-4 6a7 7 0 0 0 14 0m-7 7v3m-4 0h8"/></svg><span>推理预测</span><small>WAV 与麦克风识别</small></button>
       </nav><p id="sidebar-runtime" aria-live="polite"></p>
     </aside>
-    <section class="card process-card" data-section="data" hidden>
-      <h2>数据管理</h2>
+    <section class="motion-home" data-section="home" aria-labelledby="home-title">
+      <div class="scene-art scene-home" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:19%"></i><i style="--i:2;--amplitude:34%"></i><i style="--i:3;--amplitude:40%"></i><i style="--i:4;--amplitude:28%"></i><i style="--i:5;--amplitude:19%"></i><i style="--i:6;--amplitude:51%"></i><i style="--i:7;--amplitude:69%"></i><i style="--i:8;--amplitude:60%"></i><i style="--i:9;--amplitude:26%"></i><i style="--i:10;--amplitude:38%"></i><i style="--i:11;--amplitude:76%"></i><i style="--i:12;--amplitude:86%"></i><i style="--i:13;--amplitude:62%"></i><i style="--i:14;--amplitude:13%"></i><i style="--i:15;--amplitude:58%"></i><i style="--i:16;--amplitude:91%"></i><i style="--i:17;--amplitude:87%"></i><i style="--i:18;--amplitude:50%"></i><i style="--i:19;--amplitude:23%"></i><i style="--i:20;--amplitude:70%"></i><i style="--i:21;--amplitude:90%"></i><i style="--i:22;--amplitude:74%"></i><i style="--i:23;--amplitude:31%"></i><i style="--i:24;--amplitude:35%"></i><i style="--i:25;--amplitude:68%"></i><i style="--i:26;--amplitude:73%"></i><i style="--i:27;--amplitude:50%"></i><i style="--i:28;--amplitude:14%"></i><i style="--i:29;--amplitude:35%"></i><i style="--i:30;--amplitude:49%"></i><i style="--i:31;--amplitude:41%"></i><i style="--i:32;--amplitude:23%"></i><i style="--i:33;--amplitude:11%"></i><i style="--i:34;--amplitude:9%"></i></div></div>
+      <div class="motion-home-copy">
+        <p>TS-3 课程作业</p>
+        <h2 id="home-title">语音关键词识别</h2>
+        <a href="#inference" data-open-section="inference">进入语音演示 <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="home-motion-toggle" id="home-motion-toggle" type="button" hidden>暂停动效</button>
+    </section>
+    <section class="process-card" data-section="data" hidden>
+      <header class="section-banner">
+      <div class="scene-art scene-data" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:23%"></i><i style="--i:2;--amplitude:45%"></i><i style="--i:3;--amplitude:53%"></i><i style="--i:4;--amplitude:35%"></i><i style="--i:5;--amplitude:23%"></i><i style="--i:6;--amplitude:65%"></i><i style="--i:7;--amplitude:87%"></i><i style="--i:8;--amplitude:74%"></i><i style="--i:9;--amplitude:30%"></i><i style="--i:10;--amplitude:43%"></i><i style="--i:11;--amplitude:84%"></i><i style="--i:12;--amplitude:90%"></i><i style="--i:13;--amplitude:60%"></i><i style="--i:14;--amplitude:12%"></i><i style="--i:15;--amplitude:48%"></i><i style="--i:16;--amplitude:65%"></i><i style="--i:17;--amplitude:54%"></i><i style="--i:18;--amplitude:27%"></i><i style="--i:19;--amplitude:13%"></i><i style="--i:20;--amplitude:9%"></i></div></div>
+        <h2>数据管理</h2>
+      </header>
+      <div class="section-body">
       <article><h3>加载数据集</h3><label>Speech Commands v0.02 压缩包所在目录<input id="data-directory" placeholder="留空使用项目默认目录"></label><button id="load-dataset" class="action-button">加载数据集</button><p id="load-message" role="status"></p></article>
       <div id="dataset-details" hidden><article><h3>数据集信息</h3><div id="dataset-info"></div>
       <p>Speech Commands v0.02 默认使用官方训练、验证和测试划分。背景声按原始录音划分，再切成约 1 秒的片段。</p>
@@ -98,9 +112,14 @@
         <button id="apply-aug">应用增强配置</button><output></output></fieldset></div>
       <p id="prepare-status" role="status"></p>
       <pre id="prepare-log" class="job-log" aria-label="数据准备日志" hidden></pre>
+      </div>
     </section>
-    <section class="card process-card" data-section="models" hidden>
-      <h2>模型管理</h2>
+    <section class="process-card" data-section="models" hidden>
+      <header class="section-banner">
+      <div class="scene-art scene-models" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:50%"></i><i style="--i:2;--amplitude:92%"></i><i style="--i:3;--amplitude:69%"></i><i style="--i:4;--amplitude:9%"></i></div></div>
+        <h2>模型管理</h2>
+      </header>
+      <div class="section-body">
       <article id="online-library-help" hidden>
         <h3>管理本机训练的模型</h3>
         <p>在本机工作台可以选择训练记录、保存模型、切换推理模型和导出 ONNX。</p>
@@ -119,9 +138,14 @@
         <article><h3>已保存模型列表</h3><button id="refresh-models">刷新列表</button><div id="library-list"></div></article>
       </div>
       <p id="library-status" role="status"></p><button data-open-section="evaluation">查看训练记录与下载模型</button>
+      </div>
     </section>
-    <section class="card process-card" data-section="configuration" hidden>
-      <h2>模型配置</h2>
+    <section class="process-card" data-section="configuration" hidden>
+      <header class="section-banner">
+      <div class="scene-art scene-configuration" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:36%"></i><i style="--i:2;--amplitude:74%"></i><i style="--i:3;--amplitude:82%"></i><i style="--i:4;--amplitude:47%"></i><i style="--i:5;--amplitude:26%"></i><i style="--i:6;--amplitude:60%"></i><i style="--i:7;--amplitude:52%"></i><i style="--i:8;--amplitude:9%"></i></div></div>
+        <h2>模型配置</h2>
+      </header>
+      <div class="section-body">
       <fieldset id="architecture-cards"><legend>选择语音识别架构</legend>
         <label><input type="radio" name="architecture" data-label="轻量 CNN" value="keyword_cnn_v1" checked> 轻量 CNN <small>本机 PyTorch · 三层卷积</small></label>
         <label><input type="radio" name="architecture" data-label="深度可分离 CNN" value="keyword_ds_cnn_v1"> 深度可分离 CNN <small>本机 PyTorch · 分通道提取频谱特征</small></label>
@@ -132,13 +156,22 @@
         <button id="configure-training" class="action-button" type="button" data-open-section="training">配置训练参数</button>
       </div>
       <p id="online-model-help" hidden>网页会把所选模型带到本机训练页。首次使用或需要填写备用端口时，请打开「启动说明与端口」。</p>
+      </div>
     </section>
-    <section class="card process-card" data-section="training" hidden>
+    <section class="process-card" data-section="training" hidden>
+      <header class="section-banner">
+      <div class="scene-art scene-training" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:27%"></i><i style="--i:2;--amplitude:53%"></i><i style="--i:3;--amplitude:62%"></i><i style="--i:4;--amplitude:40%"></i><i style="--i:5;--amplitude:25%"></i><i style="--i:6;--amplitude:72%"></i><i style="--i:7;--amplitude:94%"></i><i style="--i:8;--amplitude:77%"></i><i style="--i:9;--amplitude:30%"></i><i style="--i:10;--amplitude:40%"></i><i style="--i:11;--amplitude:70%"></i><i style="--i:12;--amplitude:67%"></i><i style="--i:13;--amplitude:39%"></i><i style="--i:14;--amplitude:10%"></i><i style="--i:15;--amplitude:9%"></i></div></div>
+        <h2>本机完整训练</h2>
+      </header>
+      <div class="section-body">
+      <div class="training-context">
+        <p>所选架构 <strong class="selected-architecture"></strong></p>
+        <p id="training-device-info" hidden>正在检查本机训练设备…</p>
+      </div>
       <div id="online-training-links" class="local-training-hero" hidden>
-        <header class="local-training-intro">
-          <h2 tabindex="-1">本机完整训练</h2>
+        <div class="local-training-intro">
           <p>在自己的电脑上使用 PyTorch 训练 Speech Commands v0.02。可以调整训练轮数、从检查点继续，并查看独立测试集结果。</p>
-        </header>
+        </div>
         <div class="local-training-options">
           <article>
             <h3>首次配置</h3>
@@ -148,7 +181,6 @@
           </article>
           <article>
             <h3>已配置的电脑</h3>
-            <p>所选架构 <strong class="selected-architecture"></strong></p>
             <p>运行上次解压目录中的 <code>setup_training.cmd</code>。它会复用现有环境和同一目录已启动的服务。</p>
             <a id="open-local-training" class="action-button local-launch" href="http://127.0.0.1:8765/?mode=full#training" target="_blank" rel="noopener">打开本机完整训练</a>
             <p class="setup-note">保持启动窗口打开。端口被占用时，使用启动窗口打印的新地址。</p>
@@ -167,15 +199,13 @@
         </details>
       </div>
       <div id="native-training-controls" hidden>
-      <h2>本机完整训练</h2>
-      <details class="model-profile" open>
+      <details class="model-profile">
         <summary>任务与训练说明</summary>
         <ol class="pipeline" aria-label="卷积网络结构">
           <li>64 × 101 对数梅尔频谱</li><li>所选卷积网络</li><li>平均池化与全连接</li><li>go / yes / unknown / silence</li>
         </ol>
         <p>PyTorch 完整训练使用 AdamW 与加权交叉熵，按验证集宏平均召回率选权重。</p>
       </details>
-      <p>所选架构 <strong class="selected-architecture"></strong></p>
       <form id="train-form">
         <div class="training-fields">
           <label>运行模式<select name="mode"><option value="smoke">快速验证 · 固定 1 轮</option><option value="full">完整训练与测试</option></select></label>
@@ -184,28 +214,33 @@
           <label>学习率<input name="learning_rate" type="number" value="0.002" min="0.000001" max="0.1" step="any" required></label>
           <label>训练设备<select name="device" aria-describedby="training-device-info"><option value="auto">自动选择</option><option value="cpu">CPU</option><option value="cuda" disabled>CUDA GPU</option></select></label>
         </div>
-        <div class="training-fields" id="native-options">
+        <details><summary>高级训练参数</summary><div class="training-fields" id="native-options">
           <label>优化器<select name="optimizer"><option>AdamW</option><option>Adam</option><option>SGD</option></select></label>
           <label>权重衰减<input type="number" name="weight_decay" value="0.01" min="0" max="1" step="any"></label>
           <label>学习率调度<select name="scheduler"><option value="cosine">余弦退火</option><option value="step">StepLR</option></select></label>
           <label>检查点间隔（轮）<input name="checkpoint_interval" type="number" value="1" min="1"></label>
         </div>
-        <label class="augmentation-option"><input name="augment" type="checkbox"> 对训练频谱做随机时间遮挡和频带遮挡</label>
+        </details><label class="augmentation-option"><input name="augment" type="checkbox"> 对训练频谱做随机时间遮挡和频带遮挡</label>
         <button id="start-training" type="submit" class="action-button">开始训练</button>
       </form>
-      <div id="checkpoint-list"></div><button type="button" id="stop-training" hidden>本轮结束后停止并保存</button>
-      <div id="live-plots" class="plot-grid"></div>
-      <p id="training-device-info">正在检查本机训练设备…</p>
       <p id="actual-training-device" hidden></p>
       <p id="training-help">训练在当前电脑运行。可在「模型配置」切换架构。</p>
       <p id="train-status" role="status">请选择运行模式。</p>
       <progress id="train-progress" aria-label="训练轮次进度" hidden></progress>
       <pre id="train-log" class="job-log" aria-label="训练日志" hidden></pre>
+      <div id="checkpoint-list"></div><button type="button" id="stop-training" hidden>本轮结束后停止并保存</button>
+      <div id="live-plots" class="plot-grid"></div>
+
+      </div>
       </div>
     </section>
-    <section class="card process-card" data-section="evaluation" hidden>
+    <section class="process-card" data-section="evaluation" hidden>
+      <header class="section-banner">
+      <div class="scene-art scene-evaluation" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:27%"></i><i style="--i:2;--amplitude:53%"></i><i style="--i:3;--amplitude:62%"></i><i style="--i:4;--amplitude:40%"></i><i style="--i:5;--amplitude:25%"></i><i style="--i:6;--amplitude:72%"></i><i style="--i:7;--amplitude:94%"></i><i style="--i:8;--amplitude:77%"></i><i style="--i:9;--amplitude:30%"></i><i style="--i:10;--amplitude:40%"></i><i style="--i:11;--amplitude:70%"></i><i style="--i:12;--amplitude:67%"></i><i style="--i:13;--amplitude:39%"></i><i style="--i:14;--amplitude:10%"></i><i style="--i:15;--amplitude:9%"></i></div></div>
+        <h2 id="evaluation-title">结果评估</h2>
+      </header>
+      <div class="section-body">
       <div class="evaluation-heading">
-        <h2 id="evaluation-title" tabindex="-1">结果评估</h2>
         <label>训练记录 <select id="eval-run"></select></label>
       </div>
       <p id="eval-notice" role="status"></p>
@@ -215,7 +250,7 @@
         <label>导入训练结果 <input id="eval-files" type="file" accept=".zip,.json,.png,.pt" multiple></label>
         <span id="eval-import-status" role="status">可选 Colab 结果 ZIP，或同时选择解压后的评估文件。</span>
       </div>
-      <div id="eval-plots" class="plot-grid"></div>
+      <div id="eval-matrix"></div><div id="eval-plots" class="plot-grid"></div>
       <div id="eval-epoch-table" class="table-scroll" hidden>
         <table class="workbench-table">
           <caption>本次训练的逐轮指标</caption>
@@ -229,25 +264,33 @@
         <button class="secondary" type="button" data-open-section="inference">打开实时推理</button>
         <span id="activation-status" role="status"></span>
       </div>
+      </div>
     </section>
-    <div data-section="inference">
-      <p id="active-model" class="inference-model">浏览器推理 · 初始完整训练</p>
-    <section class="status-panel" aria-label="控制状态">
-      <div class="status-copy">
-        <div class="status-caption"><i></i>当前状态</div>
-        <h2 id="status" aria-live="polite">待唤醒</h2>
-        <p id="status-hint">先识别唤醒词 <strong>go</strong>，再输入指令。</p>
+    <div data-section="inference" hidden>
+
+    <section class="status-panel opening" aria-labelledby="opening-title" data-wake-state="standby">
+      <div class="scene-art scene-inference" aria-hidden="true"><div class="scene-shapes"><i style="--i:0;--amplitude:9%"></i><i style="--i:1;--amplitude:50%"></i><i style="--i:2;--amplitude:92%"></i><i style="--i:3;--amplitude:69%"></i><i style="--i:4;--amplitude:9%"></i></div></div>
+      <div class="opening-copy">
+        <h2 id="opening-title">语音关键词识别实验室</h2>
+        <div class="wake-display">
+          <i class="wake-signal" aria-hidden="true"></i>
+          <p id="status" role="status" aria-atomic="true">待唤醒</p>
+        </div>
+        <p id="status-hint">说 go 或播放示例，唤醒识别系统。</p>
         <div class="status-actions">
+          <button id="wake-demo" class="audition" type="button" data-sample="go" data-filename="go.wav">播放 go 示例</button>
           <button type="button" id="mic-toggle" class="mic-toggle" aria-pressed="false">开启麦克风</button>
-          <button type="button" id="reset" class="reset">重新待唤醒</button>
         </div>
       </div>
-      <div>
-        <p id="mic-state" class="mic-state" role="status"><i aria-hidden="true"></i><span>麦克风未开启</span></p>
+      <div class="opening-console">
         <ol class="flow" aria-label="演示流程">
           <li id="wake-step" class="current"><span class="flow-word">go</span><span>唤醒系统</span></li>
           <li id="command-step"><span class="flow-word">yes</span><span>打开识别记录</span></li>
         </ol>
+        <div class="opening-controls">
+          <p id="mic-state" class="mic-state" role="status"><i aria-hidden="true"></i><span>麦克风未开启</span></p>
+          <button type="button" id="reset" class="reset">重新待唤醒</button>
+        </div>
         <p id="mic-error" class="mic-error" role="alert" hidden></p>
       </div>
     </section>
@@ -256,6 +299,7 @@
       <section class="card input-card" aria-labelledby="input-title">
         <div class="card-heading"><h2 id="input-title">音频输入</h2><span id="input-mode" class="format-tag">WAV 文件</span></div>
         <div id="live-input" class="live-input" hidden>
+          <div class="wave-display"><canvas id="mic-wave" width="900" height="176" role="img" aria-label="最近一秒的麦克风输入波形"></canvas></div>
           <div class="input-meter-heading">
             <label for="mic-level">麦克风输入音量</label>
             <span id="mic-db">—</span>
@@ -269,13 +313,17 @@
           </label>
         </div>
         <div id="file-input">
+        <div class="player">
+          <div class="player-label"><span>原音播放</span><span id="filename">未选择音频</span></div>
+          <div class="wave-display"><canvas id="wave" width="900" height="176" aria-label="所选录音波形"></canvas><span id="wave-empty">播放示例或选择 WAV 查看波形</span><i id="playhead" hidden></i></div><output id="wave-time"></output><audio id="audio" controls preload="metadata" aria-label="原音播放"></audio>
+        </div>
         <label class="upload" id="upload-zone">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <span><strong>选择 WAV 文件</strong><small>或拖入此处 · 10 秒以内</small></span>
           <input type="file" id="upload" accept=".wav,audio/wav,audio/x-wav" aria-label="选择 WAV 文件">
         </label>
         <div class="samples">
-          <h3>使用内置样例</h3>
+          <h3>试听并识别</h3>
           <div class="sample-options">
             <button type="button" data-sample="go" data-filename="go.wav"><code>go</code></button>
             <button type="button" data-sample="yes" data-filename="yes.wav"><code>yes</code></button>
@@ -283,10 +331,7 @@
             <button type="button" data-sample="ambient" data-filename="ambient.wav">背景声</button>
           </div>
         </div>
-        <div class="player">
-          <div class="player-label"><span>原音播放</span><span id="filename">未选择音频</span></div>
-          <audio id="audio" controls preload="metadata" aria-label="原音播放"></audio>
-        </div>
+
         <p id="error" class="error" role="alert" hidden></p>
         <button id="analyze" class="primary" type="button" disabled>开始识别</button>
         </div>
@@ -294,7 +339,8 @@
 
       <section class="card analysis-card" aria-labelledby="analysis-title">
         <div class="card-heading"><h2 id="analysis-title">识别分析</h2><span class="format-tag">1 秒分析窗口</span></div>
-        <div class="signals">
+        <p id="active-model" class="inference-model">浏览器推理 · 初始完整训练</p>
+<p id="result-source"></p><div class="signals">
           <div><span>模型预测</span><strong id="prediction">—</strong></div>
           <div><span>置信度</span><strong id="confidence">—</strong></div>
           <div><span>执行结果</span><strong id="effect">—</strong></div>
@@ -302,8 +348,8 @@
         <div id="class-scores" class="class-scores" aria-label="四类预测置信度" hidden>
           <div data-score="go"><span>go</span><meter min="0" max="1" aria-label="go"></meter><output></output></div>
           <div data-score="yes"><span>yes</span><meter min="0" max="1" aria-label="yes"></meter><output></output></div>
-          <div data-score="unknown"><span>其他词</span><meter min="0" max="1" aria-label="其他词"></meter><output></output></div>
-          <div data-score="silence"><span>背景声</span><meter min="0" max="1" aria-label="背景声"></meter><output></output></div>
+          <div data-score="unknown"><span>unknown</span><meter min="0" max="1" aria-label="其他词"></meter><output></output></div>
+          <div data-score="silence"><span>silence</span><meter min="0" max="1" aria-label="背景声"></meter><output></output></div>
         </div>
         <figure>
           <figcaption>对数梅尔频谱图</figcaption>

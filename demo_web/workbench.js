@@ -60,7 +60,7 @@
   let runs = {};
   const imported = new Map();
   let artifactUrls = [];
-  let activeSection = "inference";
+  let activeSection = "home";
   let requestPending = false;
   let pendingRefresh = null;
   let activeRun = "baseline";
@@ -130,7 +130,6 @@
     element("online-training-links").hidden = false;
     element("native-training-controls").hidden = true;
     document.querySelector(".training-shortcut").hidden = false;
-    document.querySelector('[data-section-button="training"] span').textContent = "本机完整训练";
     document.querySelector('[data-section-button="training"] small').textContent = "一键配置与启动";
     element("sidebar-runtime").textContent = "在线推理 · 本机 PyTorch 训练";
     const status = element("local-training-status");
@@ -147,6 +146,7 @@
 
   }
 
+  element("training-device-info").hidden = online;
   element("native-options").hidden = online;
   async function checkpointAction(action, id) {
     try {
@@ -287,6 +287,22 @@
       }
     }
   }
+  const homeMotion = element("home-motion-toggle");
+  const homePage = homeMotion.closest("[data-section]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  function setHomeMotion(mode) {
+    homePage.dataset.motion = mode;
+    homeMotion.textContent = mode === "playing" ? "暂停动效" : "播放动效";
+  }
+  setHomeMotion(reducedMotion.matches ? "off" : "playing");
+  homeMotion.hidden = false;
+  homeMotion.addEventListener("click", () => {
+    setHomeMotion(homePage.dataset.motion === "playing" ? "paused" : "playing");
+  });
+  reducedMotion.addEventListener("change", () => {
+    setHomeMotion(reducedMotion.matches ? "off" : "playing");
+  });
+
   const sectionButtons = [...document.querySelectorAll("[data-section-button]")];
   for (const button of sectionButtons) {
     button.addEventListener("click", () => {
@@ -473,6 +489,7 @@
     }
     for (const {key, color, label} of series) {
       const points = epochs.map((row, i) => [left + i * step, bottom - row[key] / maximum * (bottom - top)]);
+      ctx.setLineDash(key === "validation_loss" ? [7, 4] : []);
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineWidth = 2.5;
@@ -489,12 +506,41 @@
       }
       const legend = add(figure, "span", label);
       legend.className = key === "validation_loss" ? "chart-legend validation" : "chart-legend";
+      legend.style.color = color;
     }
+    ctx.setLineDash([]);
     ctx.textAlign = "center";
     ctx.fillStyle = "#465b74";
     ctx.fillText("训练轮次", (left + right) / 2, 224);
     ctx.fillText("1", left, 213);
     if (epochs.length > 1) ctx.fillText(String(epochs.length), right, 213);
+  }
+
+  function renderConfusionMatrix(panel, counts) {
+    const labels = ["go", "yes", "unknown", "silence"];
+    if (!Array.isArray(counts) || counts.length !== labels.length ||
+        !counts.every(row => Array.isArray(row) && row.length === labels.length &&
+          row.every(count => Number.isInteger(count) && count >= 0))) return;
+    const table = add(panel, "table");
+    table.className = "workbench-table confusion-table";
+    add(table, "caption", "独立测试集混淆矩阵 · 行为真实类别，列为预测类别");
+    const header = add(add(table, "thead"), "tr");
+    for (const label of ["真实 ↓ / 预测 →", ...labels]) add(header, "th", label).scope = "col";
+    const body = add(table, "tbody");
+    let worst = {count: 0};
+    counts.forEach((values, actual) => {
+      const row = add(body, "tr");
+      add(row, "th", labels[actual]).scope = "row";
+      values.forEach((count, predicted) => {
+        const cell = add(row, "td", String(count));
+        cell.classList.toggle("correct", actual === predicted);
+        if (actual !== predicted && count > worst.count) worst = {count, actual, predicted};
+      });
+    });
+    if (worst.count) {
+      add(panel, "p", "最多的误判是 " + labels[worst.actual] + " → " +
+        labels[worst.predicted] + "（" + worst.count + " 条）");
+    }
   }
 
   function renderEvaluation() {
@@ -503,7 +549,8 @@
     const metrics = element("eval-metrics");
     const plots = element("eval-plots");
     const downloads = element("eval-downloads");
-    for (const node of [metrics, plots, downloads]) node.replaceChildren();
+    const matrix = element("eval-matrix");
+    for (const node of [metrics, plots, downloads, matrix]) node.replaceChildren();
     artifactUrls.forEach((url) => URL.revokeObjectURL(url));
     artifactUrls = [];
     const rows = element("eval-epochs");
@@ -530,18 +577,28 @@
     if (epochs.length) summaryParts.push(epochs.length + " 轮");
     if (run.device) summaryParts.push(run.device);
     let summary = summaryParts.length ? summaryParts.join(" · ") + "。" : "";
+    summary = "运行 " + name + " · " + summary;
+    if (!run.finished_at) summary += "原始记录未保存完成时间。";
+    const testCount = Object.values(test?.dataset_counts?.test || {})
+      .reduce((total, count) => total + count, 0);
+    if (testCount) summary += " 独立测试 " + testCount.toLocaleString("zh-CN") + " 条。";
     if (run.history.best_epoch) summary += "最佳轮次 " + run.history.best_epoch + "。";
     const settings = run.history.settings;
     if (typeof settings?.device === "string") {
       const device = settings.requested_device || settings.device;
       const selectedDevice = {auto: "自动选择", cpu: "CPU", cuda: run.blobs?.["weights.bin"] ? "WebGL GPU" : "CUDA GPU"}[device] || device;
-      if (settings.architecture) summary += " 架构 " + settings.architecture + "。";
       if (settings.ratios || settings.split) summary += " 数据划分 " + (settings.split || (settings.ratios==="None" ? "官方清单" : settings.ratios)) + "。";
       summary += " 设备设置 " + selectedDevice + "、批大小 " + settings.batch_size +
         "、学习率 " + settings.learning_rate + "、频谱遮挡" + (settings.augmentation ? "开启。" : "关闭。");
     }
     if (run.cpu?.passed) summary += "已验证 CPU 可加载导出的模型。";
     if (test) {
+      if (Number.isFinite(test.test_accuracy_top1)) {
+        const card = add(metrics, "div");
+        add(card, "strong", percent(test.test_accuracy_top1));
+        add(card, "span", "独立测试准确率");
+      }
+      renderConfusionMatrix(matrix, test.test_confusion_top1);
       for (const [key, label] of Object.entries(metricLabels)) {
         const entry = test[key];
         const card = add(metrics, "div");
@@ -551,7 +608,6 @@
       const falseByLabel = Object.entries(test.go_false_trigger_by_label || {}).filter(
         ([label, value]) => ["yes", "unknown", "silence"].includes(label) && Number.isInteger(value?.count));
       const names = {yes: "yes", unknown: "其他词", silence: "静音／背景声"};
-      summary += "测试集准确率 " + percent(test.test_accuracy_top1) + "。";
       if (falseByLabel.length) summary += " go 误唤醒来源为 " + falseByLabel.map(([label, entry]) => {
         return names[label] + " " + entry.count + "/" + entry.total;
       }).join("、") + "。";
@@ -567,25 +623,41 @@
           add(card, "strong", percent(value));
           add(card, "span", label);
         }
-        drawValidationChart(plots, epochs, "训练与验证损失", [
-          {key: "train_loss", color: "#2854b6", label: "训练损失"},
-          {key: "validation_loss", color: "#b54968", label: "验证损失"},
-        ]);
-        const score = Number.isFinite(last.validation_accuracy) ? "validation_accuracy" : "validation_macro_recall";
-        drawValidationChart(plots, epochs, "验证集表现", [
-          {key: score, color: "#2854b6", label: score === "validation_accuracy" ? "验证准确率" : "验证宏平均召回率"},
-        ], 1);
       }
     }
-    element("eval-summary").textContent = summary;
+    const available = keys => epochs.length && keys.every(key => epochs.every(row => Number.isFinite(row[key])));
+    if (available(["train_loss", "validation_loss"])) {
+      drawValidationChart(plots, epochs, "训练与验证损失", [
+        {key: "train_loss", color: "#14615d", label: "训练损失"},
+        {key: "validation_loss", color: "#a43c58", label: "验证损失"},
+      ]);
+    }
+    const score = available(["validation_accuracy"]) ? "validation_accuracy" : "validation_macro_recall";
+    if (available([score])) {
+      const title = score === "validation_accuracy" ? "验证准确率" : "验证宏平均召回率";
+      drawValidationChart(plots, epochs, title, [{key: score, color: "#14615d", label: title}], 1);
+    }
+    const summaryNode = element("eval-summary");
+    add(summaryNode, "span", summary);
+    const architecture = add(summaryNode, "strong");
+    const showArchitecture = key => {
+      const option = [...cards.querySelectorAll("input")].find(input => input.value === key);
+      architecture.textContent = key ? "模型 " + (option?.dataset.label || key) : "";
+    };
+    showArchitecture(settings?.architecture);
     const artifact = (file) => {
       if (!run.blobs) return (online ? "./artifacts/" : "/artifacts/") + name + "/" + file;
       const url = URL.createObjectURL(run.blobs[file]);
       artifactUrls.push(url);
       return url;
     };
+    if (!settings?.architecture && run.files.includes("model_config.json")) {
+      fetch(artifact("model_config.json")).then(response => response.json())
+        .then(config => showArchitecture(config.architecture)).catch(() => {});
+    }
     for (const [file, label] of [["training_curves.png", "训练损失与验证召回率"], ["confusion_matrix.png", "独立测试集混淆矩阵"]]) {
-      if (!run.files.includes(file)) continue;
+      if (!run.files.includes(file) || (file === "training_curves.png" && plots.childElementCount) ||
+          (file === "confusion_matrix.png" && matrix.childElementCount)) continue;
       const figure = add(plots, "figure");
       const image = add(figure, "img");
       image.src = artifact(file);
@@ -789,7 +861,13 @@
       renderActiveModel();
     }
   });
-  sectionButtons.find((button) => "#" + button.dataset.sectionButton === window.location.hash)?.click();
+  function openHashSection() {
+    const hash = window.location.hash || "#home";
+    const button = sectionButtons.find(item => "#" + item.dataset.sectionButton === hash);
+    if (button && activeSection !== button.dataset.sectionButton) button.click();
+  }
+  openHashSection();
+  window.addEventListener("hashchange", openHashSection);
   if (online) {
     element("eval-import").hidden = false;
     const input = element("eval-files");
@@ -824,6 +902,6 @@
   }
   refresh();
   if (!online) setInterval(() => {
-    if (activeSection !== "inference" || watchedRun) refresh();
+    if (!["home", "inference"].includes(activeSection) || watchedRun) refresh();
   }, 1400);
 })();
